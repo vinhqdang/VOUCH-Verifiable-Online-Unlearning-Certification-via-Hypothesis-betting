@@ -1,0 +1,178 @@
+% Revision-2 theory: drop-in section for the manuscript (needs the preamble macros
+% \eps, \KL, \Bern, \TV and the theorem environments of extension/tifs/main.tex).
+
+\section{What a canary-aware provider can hide, and what it costs to stop it}\label{sec:v2theory}
+
+\subsection{Model}
+
+Records $r$ take values in a space $\mathcal R$. The auditor's canary records follow $P$,
+the records users delete follow $Q$; label symmetry makes both twins of a pair records of
+the same law, so $P$ and $Q$ are record laws. A pipeline run induces a
+\emph{memorisation} $\mu(r)\in[0,1]$: the expected per-pair term $T_i$ of a pair whose
+trained twin is $r$, if $r$ is trained and not unlearned. A canary-aware provider chooses
+a \emph{skip profile} $s:\mathcal R\to[0,1]$, the fraction of $r$'s memorisation it leaves
+in place ($s=0$: exact unlearning of $r$; $s=1$: untouched; fractional values are partial
+or randomised unlearning). Its leakage is \emph{one-sided and record-determined}:
+\[
+h(c)=\tfrac12\bigl(\mu(c^0)s(c^0)+\mu(c^1)s(c^1)\bigr),\qquad
+\Delta=\mathbb E_P[\mu s],\qquad \Delta^o=\mathbb E_Q[\mu s].
+\]
+The provider sees records, not coins, so $s$ is a function of the trained record; $\mu$ is
+fixed by training and not chosen by the provider. The idealised profile of the earlier
+analysis is $\mu\equiv1$.
+
+\subsection{The exact amount a provider can hide}
+
+\begin{theorem}[Memorisation-weighted evasion]\label{thm:weighted}
+For $\eps\ge0$ let $B(\eps)=\sup_s\{\mathbb E_Q[\mu s]:\mathbb E_P[\mu s]\le\eps\}$, the
+largest organic advantage compatible with a canary advantage of at most $\eps$. Write
+$P_\mu=\mu\,P$ and $Q_\mu=\mu\,Q$ for the memorisation-weighted measures, with masses
+$\pi_P=\mathbb E_P\mu$ and $\pi_Q=\mathbb E_Q\mu$.
+\begin{enumerate}
+\item[(i)] $B(\eps)$ is the Neyman--Pearson power of $Q_\mu$ against $P_\mu$ at size
+$\eps$, attained by a skip profile that is a (randomised) threshold rule on $dQ/dP$, and
+$B(\eps)=\min_{k\ge0}\bigl\{k\eps+\mathbb E_Q\bigl[\mu\,(1-k\,\tfrac{dP}{dQ})_+\bigr]\bigr\}$.
+\item[(ii)] $\eps\pi_Q/\pi_P\wedge\pi_Q\le B(\eps)\le\min\{\pi_Q,\ \eps+\TV_\mu\}$ with
+$\TV_\mu=\mathbb E_Q[\mu(1-dP/dQ)_+]\le\TV(P,Q)$.
+\item[(iii)] $B$ is concave and nondecreasing; $B(\eps)=\eps\wedge\pi_Q$ if $P=Q$ on
+$\{\mu>0\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) The objective and the constraint are linear in $s\in[0,1]^{\mathcal R}$ with weights
+$Q_\mu$ and $P_\mu$, so this is the Neyman--Pearson problem for the finite measures $Q_\mu$
+and $P_\mu$ \citep{neyman1933efficient}; its solution rejects where $dQ_\mu/dP_\mu=dQ/dP$ is
+large, randomising on the boundary. The dual is Lagrangian duality for this linear program.
+(ii) The constant profile $s\equiv\eps/\pi_P\wedge1$ is feasible. For every feasible $s$,
+$\mathbb E_Q[\mu s]-\mathbb E_P[\mu s]\le\mathbb E_Q[\mu s(1-dP/dQ)_+]\le\TV_\mu$.
+(iii) Concavity is the usual property of Neyman--Pearson curves; if $P_\mu=Q_\mu$ the two
+expectations coincide.
+\end{proof}
+
+Theorem~\ref{thm:weighted} replaces the idealised sharp bound: the distribution shift
+matters only where records are memorised. A detector that separates canaries from organic
+records only among records the model barely remembers buys the provider almost nothing.
+
+\subsection{The right measure of detectability}
+
+The total variation distance makes every detectable design look hopeless: the additive
+bound $\eps+\TV$ is vacuous as soon as a fraction of the canaries is recognisable. The
+relevant measure is how much more likely an organic-looking record is to be organic than
+to be a canary.
+
+\begin{definition}[Coverage ratio]
+$c(P,Q)=\operatorname{ess\,sup}_{\{\mu>0\}}dQ/dP\in[1,\infty]$, i.e.
+$\log c=D_\infty(Q\|P)$ restricted to memorised records. It is finite iff every
+memorised organic record could have been drawn as a canary.
+\end{definition}
+
+\begin{theorem}[Multiplicative soundness]\label{thm:mult}
+For every provider with one-sided record-determined leakage, $\Delta^o\le c\,\Delta$.
+Hence $B(\eps)\le c\eps$, with equality for all $\eps$ up to the $P_\mu$-mass of the set
+where $dQ/dP=c$. In particular a canary certificate at tolerance $\eps$ certifies the
+organic advantage at $c\eps$, whatever the provider recognises.
+\end{theorem}
+
+\begin{proof}
+$\mathbb E_Q[\mu s]=\mathbb E_P[\mu s\,dQ/dP]\le c\,\mathbb E_P[\mu s]$, since
+$\mu s\ge0$ vanishes off $\{\mu>0\}$. Equality: let $s$ be supported on
+$A=\{dQ/dP=c,\mu>0\}$.
+\end{proof}
+
+A design whose cohort consists half of organic-like records and half of recognisable
+records has $\TV=1/2$ and a vacuous additive bound, but $c=2$: an $\eps$-certificate bounds
+the organic advantage by $2\eps$.
+
+\subsection{How many canaries a certificate on organic records needs}
+
+Theorem~\ref{thm:mult} turns a canary certificate into an organic one at the price of a
+factor $c$ in the tolerance. The next result shows that this price is unavoidable and
+determines the cohort size, in the sign model of Proposition~\ref{prop:anytime}: pairs are
+independent, and each pair's sign is $\Bern((1+h(C_i))/2)$ given its contents.
+
+\begin{definition}
+An \emph{$(\eps_o,\alpha)$ organic certificate} is a stopping rule on the revealed pairs
+that issues only with probability at most $\alpha$ whenever the provider's organic
+advantage is at least $\eps_o$, for every provider profile.
+\end{definition}
+
+\begin{theorem}[Minimax cohort size]\label{thm:minimax}
+Fix $c\in[1,\infty)$, $\eps_o\in(0,1)$, $\alpha\in(0,1)$, and let
+$\delta=\eps_o/c$ and $K=\KL\bigl(\Bern(\tfrac12)\,\|\,\Bern(\tfrac{1+\delta}2)\bigr)
+=\tfrac{\delta^2}{2}(1+O(\delta^2))$.
+\begin{enumerate}
+\item[(i)] \emph{Lower bound.} There is an environment $(P,Q,\mu)$ with coverage ratio $c$
+such that every $(\eps_o,\alpha)$ organic certificate that eventually issues for the
+honest provider ($s\equiv0$) has, under that provider,
+$\mathbb E[\tau]\ge\log(1/\alpha)/K\approx2c^2\log(1/\alpha)/\eps_o^2$.
+\item[(ii)] \emph{Upper bound.} In every environment with coverage ratio at most $c$, the
+one-sided betting test of the boundary $\tfrac{1+\delta}2$ with stake $\lambda^\ast$
+maximising the growth rate is an $(\eps_o,\alpha)$ organic certificate with
+$\mathbb E[\tau]\le(\log(1/\alpha)+\log2)/K$ under every provider whose canary advantage
+is zero.
+\item[(iii)] If $c=\infty$, there is an environment in which every $(\eps_o,\alpha)$ organic
+certificate issues for the honest provider with probability at most $\alpha$, at any cohort
+size.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Take $Q$ uniform on two records $\{a,b\}$ with $\mu(a)=1$, $\mu(b)=0$, and
+$P(a)=1/(2c)$, $P(b)=1-1/(2c)$, so $dQ/dP=c$ at $a$; take score differences in $\{-1,1\}$
+so that signs carry all the information. The provider that skips $a$ with probability
+$2\eps_o$ (and unlearns everything else exactly) has $\Delta^o=\eps_o$ and
+$\Delta=\eps_o/c$, so its signs are i.i.d.\ $\Bern((1+\delta)/2)$, while the honest
+provider's signs are i.i.d.\ $\Bern(1/2)$. A certificate must issue with probability at
+most $\alpha$ under the former, and its stopping time is a test between the two i.i.d.\
+laws; Wald's argument in the proof of Proposition~\ref{prop:anytime}(i), with the roles
+of the hypotheses exchanged, gives $\mathbb E_0[\Lambda_\tau]\ge\log(1/\alpha)$ for the
+log-likelihood ratio $\Lambda$ of the honest law against the selective one, and
+$\mathbb E_0\Lambda_\tau=K\,\mathbb E_0\tau$.
+(ii) Under any provider with organic advantage at least $\eps_o$, Theorem~\ref{thm:mult}
+gives a canary advantage of at least $\delta$, so the signs have conditional mean at least
+$(1+\delta)/2$ and the wealth $\prod(1+\lambda((1+\delta)/2-Z_u))$ is a nonnegative
+supermartingale; Ville's inequality bounds the issuing probability by $\alpha$. Under a
+provider with zero canary advantage the signs are fair coins and the optimal growth rate of
+this wealth is $K$; the bound on $\mathbb E\tau$ follows as in
+Proposition~\ref{prop:anytime}(ii), the overshoot of one factor being at most $\log2$.
+(iii) Take $P(a)=0$ in the construction of (i): the selective provider skipping $a$ has
+canary signs distributed exactly as the honest one's, so any rule issuing with probability
+$\rho$ for the honest provider issues with the same probability for a provider with organic
+advantage $\eps_o$; hence $\rho\le\alpha$: the certificate issues for the honest provider no
+more often than it errs, at any cohort size.
+\end{proof}
+
+The rate $2c^2\log(1/\alpha)/\eps_o^2$ quantifies the detectability--power trade-off: a
+design whose memorised organic records are $c$ times less likely to appear as canaries
+needs $c^2$ times more canaries to certify the same organic leakage. Recognisable designs
+($c=\infty$) cannot certify organic leakage at any cohort size; organic-like designs
+($c=1$) can, with about $2{,}400$ pairs for $\eps_o=0.05$ and $\alpha=0.05$. The lack of
+power of single-exposure matched canaries in our earlier experiments is a cohort-size
+problem, not a limit of the design.
+
+\subsection{Spike-and-slab designs are power-optimal}
+
+A non-unlearning provider ($s\equiv1$) has canary advantage $\pi_P=\mathbb E_P\mu$, the
+audit's power against doing nothing.
+
+\begin{theorem}[Power frontier]\label{thm:frontier}
+Let $\mu^\ast=\operatorname{ess\,sup}\mu$. Every canary law with coverage ratio at most
+$c$ has $\pi_P\le\pi_Q/c+(1-1/c)\mu^\ast$, with equality iff
+$P=Q/c+(1-1/c)D$ for a law $D$ concentrated on $\{\mu=\mu^\ast\}$.
+\end{theorem}
+
+\begin{proof}
+$dQ/dP\le c$ on $\{\mu>0\}$ means $P\ge Q/c$ there; off it $\mu=0$ contributes nothing, so
+write $P=Q/c+P'$ with $P'\ge0$ on $\{\mu>0\}$ (and $P'=P-Q/c$ there), a measure of mass at
+most $1-1/c$:
+$\pi_P=\pi_Q/c+\int\mu\,dP'\le\pi_Q/c+(1-1/c)\mu^\ast$, with equality iff $P'$ is carried
+by $\{\mu=\mu^\ast\}$.
+\end{proof}
+
+The optimal designs are \emph{spike-and-slab}: a fraction $1/c$ of organic-like records (the
+slab), which carries the soundness of Theorem~\ref{thm:mult}, and a fraction $1-1/c$ of the
+most memorable records available (the spike), which carries the power against providers
+that do not unlearn. A provider that recognises the spike can unlearn it and must still
+unlearn the organic-like records, since the slab alone carries a canary advantage
+$\Delta^o/c$.
