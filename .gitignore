@@ -233,3 +233,5 @@ manuscript/build*.log
 manuscript/b.log
 manuscript/bibtex.log
 manuscript/*.spl
+
+extension/data/

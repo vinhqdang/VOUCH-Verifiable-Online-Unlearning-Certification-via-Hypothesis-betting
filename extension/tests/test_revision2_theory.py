@@ -88,25 +88,6 @@ def test_tv_bound_is_vacuous_where_multiplicative_is_not():
     assert hideable(p, q, mu, eps) <= c * eps + 1e-12   # 0.04: meaningful
 
 
-def test_power_frontier_and_spike_and_slab_optimality():
-    rng = np.random.default_rng(2)
-    for _ in range(300):
-        k = 7
-        q = rng.dirichlet(np.ones(k))
-        mu = rng.uniform(0, 1, k)
-        c = rng.uniform(1, 5)
-        # random P with q/p <= c: P = q/c + (1 - 1/c) D
-        D = rng.dirichlet(np.ones(k))
-        p = q / c + (1 - 1 / c) * D
-        assert c_of(p, q, mu) <= c + 1e-9
-        bound = (q @ mu) / c + (1 - 1 / c) * mu.max()
-        assert p @ mu <= bound + 1e-12        # T4 upper bound
-        # spike-and-slab with the spike on argmax mu attains it
-        Ds = np.zeros(k); Ds[np.argmax(mu)] = 1
-        ps = q / c + (1 - 1 / c) * Ds
-        assert abs(ps @ mu - bound) < 1e-12
-
-
 def kl_half(d):
     """KL(Bern(1/2) || Bern((1+d)/2))."""
     a = 0.5
@@ -125,3 +106,86 @@ def test_minimax_rate_constants():
     # quadratic scaling in c
     r = (math.log(20) / kl_half(0.05 / 4)) / (math.log(20) / kl_half(0.05 / 2))
     assert 3.9 < r < 4.1
+
+
+# ---------------------------------------------------------------------------
+# Importance-weighted certificate (Theorem chi2), Monte Carlo checks.
+
+def _weighted_run(p, w, h, eps_o, alpha, rng, nmax):
+    V = float(p @ w ** 2)
+    c = float(w.max())
+    lam = eps_o / (V + eps_o ** 2 + c * eps_o)
+    logw, thr = 0.0, math.log(1 / alpha)
+    idx = rng.choice(len(p), size=nmax, p=p)
+    t = np.where(rng.random(nmax) < (1 + h[idx]) / 2, 1.0, -1.0)
+    y = w[idx] * t
+    for n in range(nmax):
+        logw += math.log1p(lam * (eps_o - y[n]))
+        if logw >= thr:
+            return n + 1
+    return None
+
+
+def _env():
+    # canary law P over 4 pair types; organic law Q with w = q/p bounded
+    p = np.array([0.4, 0.3, 0.2, 0.1])
+    q = np.array([0.1, 0.2, 0.3, 0.4])
+    return p, q, q / p
+
+
+def test_weighted_certificate_is_valid_at_least_favourable_profile():
+    p, q, w = _env()
+    V = float(p @ w ** 2)
+    eps_o, alpha = 0.3, 0.1
+    h = eps_o * w / V                       # least-favourable: E_Q h = eps_o
+    assert abs(q @ h - eps_o) < 1e-12 and h.max() <= 1
+    rng = np.random.default_rng(5)
+    runs = 2000
+    issued = sum(_weighted_run(p, w, h, eps_o, alpha, rng, 3000) is not None for _ in range(runs))
+    # Ville: at most alpha (+ Monte Carlo slack)
+    assert issued / runs <= alpha + 3 * math.sqrt(alpha * (1 - alpha) / runs)
+
+
+def test_weighted_certificate_time_within_bounds():
+    p, q, w = _env()
+    V = float(p @ w ** 2)
+    c = float(w.max())
+    eps_o, alpha = 0.3, 0.05
+    rng = np.random.default_rng(6)
+    taus = [_weighted_run(p, w, np.zeros(4), eps_o, alpha, rng, 100000) for _ in range(400)]
+    assert all(t is not None for t in taus)
+    mean = float(np.mean(taus))
+    upper = 2 * (V + eps_o ** 2 + c * eps_o) * (math.log(1 / alpha) + math.log(2)) / eps_o ** 2
+    x = eps_o * c / V
+    lower = 2 * V * (1 - x ** 2) * math.log(1 / alpha) / eps_o ** 2
+    se = np.std(taus, ddof=1) / math.sqrt(len(taus))
+    assert lower - 4 * se <= mean <= upper + 4 * se
+
+
+def test_unweighted_audit_fooled_by_two_sided_profile():
+    # Corollary: with c > 1, a signed profile has zero canary advantage but positive
+    # organic advantage; the weighted statistic still identifies it.
+    p, q, w = _env()
+    h = np.where(w > 1, 0.5, 0.0)
+    h = h - (p @ h) / p[w < 1].sum() * (w < 1)   # make E_P h = 0 on the w<1 part
+    assert abs(p @ h) < 1e-12 and q @ h > 0.1 and np.abs(h).max() <= 1
+    assert abs(p @ (w * h) - q @ h) < 1e-12
+
+
+def test_plugin_truncation_identity():
+    rng = np.random.default_rng(7)
+    for _ in range(200):
+        k = 6
+        p = rng.dirichlet(np.ones(k))
+        p[0] = 0.0; p /= p.sum()                 # record 0 not covered by P
+        q = rng.dirichlet(np.ones(k))
+        h = rng.uniform(-1, 1, k)
+        t = rng.uniform(1, 4)
+        cov = p > 0
+        w = np.where(cov, q / np.where(cov, p, 1), np.inf)
+        wt = np.minimum(w, t)
+        what = np.clip(wt + rng.normal(0, 0.2, k), 0, t) * cov
+        hockey = float(q @ np.clip(1 - t / w, 0, None))
+        lhs = q @ h
+        rhs = float(p @ (what * h)) + float(p @ np.abs(np.where(cov, wt, 0) - what)) + hockey
+        assert lhs <= rhs + 1e-12
