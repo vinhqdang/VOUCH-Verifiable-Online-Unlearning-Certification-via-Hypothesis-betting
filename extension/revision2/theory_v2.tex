@@ -11,11 +11,22 @@ for each revealed pair, the contents $C_i$ and a term $T_i\in[-1,1]$ (for VOUCH 
 $2Z_i-1$ of the score difference between the trained and the ghost twin). A pipeline run
 and the provider's behaviour induce a \emph{leakage profile} $h(c)=\mathbb E[T_i\mid
 C_i=c]\in[-1,1]$, and we work in the \emph{pair model}: given the contents, the terms are
-independent with these means. Organic pairs, two records of the kind users delete with a
-hypothetical fair coin, follow a pair law $Q$, and the \emph{organic advantage}
-$\Delta^o=\mathbb E_Q h$ is the advantage the same run would show on users' records planted
-in the same way. A canary-aware provider chooses $h$ through any rule on record contents.
-Nothing is assumed about the sign of $h$: over-forgetting is allowed.
+independent with these means. The profile is a function of a pair's contents alone, fixed
+before the cohort is drawn: the provider may use any rule on record contents, including
+everything it can see about a record (metadata, channel, repetition count, which are then
+part of the contents), but not the realised draw of the other pairs. A rule fitted on the
+realised cohort is covered to the extent that its decisions do not depend on any single
+pair. Organic pairs, two records of the kind users delete with a hypothetical fair coin,
+follow a pair law $Q$, and the \emph{organic advantage} $\Delta^o=\mathbb E_Q h$ is the
+advantage the same run would show on users' records planted in the same way; it presumes
+that the provider treats a record identically whether it arrives as a canary or as a user's
+record, so any visible difference between the two is part of the contents and shows up in
+$Q$ versus $P$. Nothing is assumed about the sign of $h$: over-forgetting is allowed. The
+auditor knows $P$; Theorem~\ref{thm:chi2} assumes it also knows $w$ below (or valid upper
+bounds on $c$ and $V$, which keep the level and increase the cost), and
+Proposition~\ref{prop:plugin} removes that assumption. A committed cohort of $N$ pairs is
+the first $N$ draws, revealed in a uniformly random order; all statements about $\tau$
+assume $N$ is large enough, and $h$ is the profile of the run at that $N$.
 
 Write $w=dQ/dP$ (with $w=\infty$ on the part of $Q$ not covered by $P$),
 $\chi^2=\chi^2(Q\|P)=\mathbb E_P[w^2]-1$ and $c=\operatorname{ess\,sup}_P w$.
@@ -49,8 +60,8 @@ pairs (external randomisation allowed) at which the auditor declares $\Delta^o<\
 such that $\Pr[\tau<\infty]\le\alpha$ under every leakage profile with
 $\Delta^o\ge\eps_o$. A two-sided certificate runs a second arm for $\Delta^o>-\eps_o$.
 
-\begin{theorem}[Instance-optimal cohort size]\label{thm:chi2}
-Let $Q\ll P$ with $c<\infty$, and let $\eps_o\in(0,1)$, $\alpha\in(0,1)$,
+\begin{theorem}[Cohort size for certifying organic leakage]\label{thm:chi2}
+Let $Q\ll P$ with $c<\infty$ and $w$ known to the auditor, and let $\eps_o\in(0,1)$, $\alpha\in(0,1)$,
 $V=1+\chi^2(Q\|P)$.
 \begin{enumerate}
 \item[(i)] \emph{Achievability.} With $\lambda=\eps_o/(V+\eps_o^2+c\eps_o)$, the process
@@ -61,17 +72,20 @@ $\Delta^o\le0$,
 \mathbb E[\tau]\;\le\;\frac{2\,(V+\eps_o^2+c\,\eps_o)\,\bigl(\log(1/\alpha)+\log2\bigr)}{\eps_o^2}.
 \]
 \item[(ii)] \emph{Lower bound.} Suppose the provider can realise the profile
-$h^\ast=\eps_o w/V$ (which requires $\eps_o c\le V$, and memorisation at least $h^\ast$),
-and take terms in $\{-1,1\}$. Every $(\eps_o,\alpha)$ organic certificate, however it uses
-the contents, that stops almost surely with finite mean under the exact-unlearning profile
+$h^\ast=\eps_o w/V$, which requires $x:=\eps_o c/V<1$ (and memorisation at least $h^\ast$
+if memorisation caps the provider's profiles), and take terms in $\{-1,1\}$. Every
+$(\eps_o,\alpha)$ organic certificate whose information is the revealed contents and terms
+(plus independent randomisation), that stops almost surely with finite mean under the exact-unlearning profile
 $h\equiv0$ satisfies under that profile
 \[
-\mathbb E[\tau]\;\ge\;\frac{2\,V\,(1-x^2)\log(1/\alpha)}{\eps_o^2},\qquad x=\frac{\eps_o c}{V}.
+\mathbb E[\tau]\;\ge\;\frac{2\,V\,(1-x^2)\log(1/\alpha)}{\eps_o^2}.
 \]
 \end{enumerate}
-Hence the expected number of canary pairs needed to certify organic leakage below $\eps_o$
-is $\bigl(1+o(1)\bigr)\,2\,(1+\chi^2(Q\|P))\log(1/\alpha)/\eps_o^2$ as $\alpha\to0$ and
-$\eps_o c\to0$, for every pair of laws $(P,Q)$.
+Hence, for every pair of laws with bounded weights and over the full class of profiles,
+the expected number of canary pairs needed under exact unlearning to certify organic leakage
+below $\eps_o$ is $\bigl(1+o(1)\bigr)\,2\,(1+\chi^2(Q\|P))\log(1/\alpha)/\eps_o^2$ as
+$\alpha\to0$ and $\eps_o c\to0$: the ratio of the two bounds is at most
+$(1+2x)(1+\log2/\log(1/\alpha))/(1-x^2)$, using $\eps_o^2\le\eps_o c$.
 \end{theorem}
 
 \begin{proof}
@@ -79,24 +93,28 @@ $\eps_o c\to0$, for every pair of laws $(P,Q)$.
 $\Delta^o\ge\eps_o$, $\mathbb E[1+\lambda(\eps_o-Y_u)\mid\mathcal F_{u-1}]=1+\lambda(\eps_o-
 \Delta^o)\le1$ by Proposition~\ref{prop:ident} and independence, so $W$ is a nonnegative
 supermartingale with $W_0=1$ and Ville's inequality gives level $\alpha$. Under
-$\Delta^o\le0$, write $X_u=\lambda(\eps_o-Y_u)\ge-\lambda c$. From
-$\log(1+x)\ge x-x^2/(2(1-a))$ for $x\ge-a$, $a<1$, and
-$\mathbb E(\eps_o-Y_u)^2\le\eps_o^2+V$ (as $\mathbb EY_u\le0$),
+$\Delta^o=-m\le0$, write $X_u=\lambda(\eps_o-Y_u)\ge-\lambda c$ and $a=\lambda c<1$. From
+$\log(1+x)\ge x-x^2/(2(1-a))$ for $x\ge-a$ and
+$\mathbb E(\eps_o-Y_u)^2=\eps_o^2+2\eps_om+\mathbb EY_u^2\le\eps_o^2+2\eps_om+V$,
 \[
-\mathbb E\log(1+X_u)\;\ge\;\lambda\eps_o-\frac{\lambda^2(V+\eps_o^2)}{2(1-\lambda c)}
-=\frac{\eps_o^2}{2(V+\eps_o^2+c\eps_o)}=:g ,
+\mathbb E\log(1+X_u)\;\ge\;L(m):=\lambda(\eps_o+m)-\frac{\lambda^2(V+\eps_o^2+2\eps_om)}{2(1-a)}.
 \]
-where the equality is the choice of $\lambda$. Each increment of $\log W$ is at most
-$\log(1+\lambda(\eps_o+c))\le\log2$, so $\log W_\tau<\log(1/\alpha)+\log2$, and Wald's
-identity for the submartingale $\log W_t-\sum_{u\le t}\mathbb E\log(1+X_u)$ with bounded
-increments gives $g\,\mathbb E\tau\le\mathbb E\log W_\tau$ whenever $\mathbb E\tau<\infty$,
-which holds because the drift is at least $g>0$.
+$L$ is nondecreasing in $m$, since $L'(m)=\lambda\bigl(1-\lambda\eps_o/(1-a)\bigr)\ge0$ iff
+$\lambda(c+\eps_o)\le1$, which holds for our $\lambda$. Hence
+$\mathbb E\log(1+X_u)\ge L(0)=\eps_o^2/(2(V+\eps_o^2+c\eps_o))=:g$, using
+$1-\lambda c=(V+\eps_o^2)/(V+\eps_o^2+c\eps_o)$. Each increment of $\log W$ is at most
+$\log(1+\lambda(\eps_o+c))\le\log2$, so $\log W_{\tau\wedge n}<\log(1/\alpha)+\log2$ for every $n$.
+The increments are i.i.d.\ and bounded, so Wald's identity at the bounded time $\tau\wedge n$
+gives $g\,\mathbb E[\tau\wedge n]\le\mathbb E\log W_{\tau\wedge n}<\log(1/\alpha)+\log2$;
+let $n\to\infty$ (monotone convergence).
 
 (ii) Let $\mathbb P_0$ and $\mathbb P_1$ be the laws of the revealed sequence under $h\equiv0$
 and $h^\ast$. Then $\mathbb E_Qh^\ast=\eps_o\mathbb E_P w^2/V=\eps_o$, so
 $\mathbb P_1(\tau<\infty)\le\alpha$. The contents have law $P$ under both; given $C_i$, the
 term is $\pm1$ with probabilities $\tfrac12$ under $\mathbb P_0$ and
-$\tfrac{1\pm h^\ast(C_i)}2$ under $\mathbb P_1$, all positive as $h^\ast\le x<1$. With
+$\tfrac{1\pm h^\ast(C_i)}2$ under $\mathbb P_1$, all positive as $h^\ast\le x<1$, so the two
+laws are mutually absolutely continuous on every $\mathcal F_t$ and, since
+$\tau<\infty$ $\mathbb P_0$-a.s., $\mathbb P_1(\tau<\infty)=\mathbb E_0[e^{-\Lambda_\tau}]$. With
 $\Lambda_t=\log(d\mathbb P_0/d\mathbb P_1)$ on the first $t$ pairs,
 $\alpha\ge\mathbb P_1(\tau<\infty)=\mathbb E_0[e^{-\Lambda_\tau}]\ge e^{-\mathbb E_0\Lambda_\tau}$
 by Jensen, and Wald's identity gives $\mathbb E_0\Lambda_\tau=\kappa\,\mathbb E_0\tau$ with
@@ -110,30 +128,57 @@ using $-\log(1-u)\le u/(1-u)$ and $\mathbb E_Ph^{\ast2}=\eps_o^2\mathbb E_Pw^2/V
 
 The least-favourable provider of part (ii) leaves record $c$ un-unlearned in proportion to
 $w(c)$, how much more likely $c$ is to be an organic record than a canary: by Cauchy--Schwarz,
-$h^\ast$ minimises the information $\mathbb E_Ph^2$ the audit receives subject to an
-organic advantage of $\eps_o$. The constant $1+\chi^2$ is the price of the mismatch between
-canaries and the data they stand for: canaries drawn from the users' own distribution
-($w\equiv1$) need $2\log(1/\alpha)/\eps_o^2$ pairs, about $2{,}400$ for $\eps_o=0.05$ and
-$\alpha=0.05$, and every other design needs $1+\chi^2$ times as many.
+$h^\ast$ minimises $\mathbb E_Ph^2$, the second-order term of the information the audit
+receives, subject to an organic advantage of $\eps_o$. The constant $1+\chi^2$ is, to first
+order, the price of the mismatch between canaries and the data they stand for: canaries drawn
+from the users' own distribution ($w\equiv1$) need about $2\log(1/\alpha)/\eps_o^2$ pairs,
+$2{,}400$ for $\eps_o=0.05$ and $\alpha=0.05$ by the lower bound and at most about $3{,}100$
+by the certificate of part (i), and every other design needs $1+\chi^2$ times as many. A
+two-sided certificate runs both arms at $\alpha/2$, which changes only $\log(1/\alpha)$ by
+$\log2$. Among candidate canary laws, the cohort-size criterion is therefore the Rényi-2
+divergence $\log\mathbb E_Q[dQ/dP]=\log(1+\chi^2(Q\|P))$: for instance, a design that mixes a
+fraction $f$ of records drawn like users' records with records the users' distribution never
+produces has $1+\chi^2=1/f$ on the covered part and leaves the rest of $Q$ uncovered.
 
-\begin{corollary}[Unweighted audits pay quadratically]\label{cor:unweighted}
-An audit that uses only the terms $T_i$ and not the contents, such as a sign-based
-certificate on the canary advantage, can certify organic leakage below $\eps_o$ only
-through $\Delta\le\eps_o/c$ when leakage is one-sided (since $\mathbb E_Qh\le c\,\mathbb E_Ph$
-for $h\ge0$, with equality for profiles supported where $w=c$), and not at all when it is
-two-sided and $c>1$ (a profile with $h>0$ where $w>1$ and $h<0$ where $w<1$ has $\Delta=0$
-and $\Delta^o>0$). In the one-sided case its expected cohort size in the least-favourable
-environment is $\log(1/\alpha)/\KL(\Bern(\tfrac12)\|\Bern(\tfrac{1+\eps_o/c}2))
-\approx2c^2\log(1/\alpha)/\eps_o^2$, against $2(1+\chi^2)\log(1/\alpha)/\eps_o^2$ with
-reweighting, and $1+\chi^2\le c$.
+\begin{corollary}[Unweighted audits]\label{cor:unweighted}
+Consider an audit that uses only the terms $T_i$, not the contents, such as a sign-based
+certificate on the canary advantage, and let $Q\ne P$.
+\begin{enumerate}
+\item[(i)] With terms in $\{-1,1\}$ and two-sided leakage allowed, it cannot certify organic
+leakage at all: a profile with $h>0$ where $w>1$ and $h<0$ where $w<1$, scaled so that
+$\mathbb E_Ph=0$, has $\Delta^o>0$ and i.i.d.\ fair-coin terms, the same law as exact
+unlearning.
+\item[(ii)] With one-sided leakage it must certify $\Delta<\Delta_{\min}$, where
+$\Delta_{\min}=\inf\{\mathbb E_Ph:\mathbb E_Qh\ge\eps_o,\ 0\le h\le1\}\ge\eps_o/c$ is a
+knapsack value (Proposition~\ref{prop:weighted} with $\mu\equiv1$), and its expected cohort
+size in the corresponding two-point environment is
+$\log(1/\alpha)/\KL(\Bern(\tfrac12)\|\Bern(\tfrac{1+\Delta_{\min}}2))$; with $Q=\delta_a$ and
+$P(a)=1/c$ this is $\approx2c^2\log(1/\alpha)/\eps_o^2$, against
+$2(1+\chi^2)\log(1/\alpha)/\eps_o^2=2c\log(1/\alpha)/\eps_o^2$ for the weighted certificate.
+In general $1+\chi^2=\mathbb E_Qw\le c$, since $\operatorname{ess\,sup}_Qw=\operatorname{ess\,sup}_Pw$
+when $Q\ll P$.
+\end{enumerate}
 \end{corollary}
 
 \begin{proof}
-The first two statements are Proposition~\ref{prop:ident} and the stated profiles. For the
-rate, take $Q=\delta_a$, $P(a)=1/c$, terms in $\{-1,1\}$; the provider leaving $a$
-un-unlearned with probability $\eps_o$ has i.i.d.\ terms with mean $\eps_o/c$, and the
-argument of Theorem~\ref{thm:chi2}(ii) applies to the term sequence alone. Here
-$1+\chi^2=\mathbb E_Q w=c$.
+(i) Under such a profile the terms are $\pm1$ with mean $\mathbb E_Ph=0$ and independent across
+pairs, so their law is that of exact unlearning. (ii) $\mathbb E_Qh\le c\,\mathbb E_Ph$ for
+$h\ge0$ gives $\Delta_{\min}\ge\eps_o/c$. In the two-point environment the profile attaining
+$\Delta_{\min}$ has i.i.d.\ terms with mean $\Delta_{\min}$, and the argument of
+Theorem~\ref{thm:chi2}(ii) applies to the term sequence alone. With $Q=\delta_a$, $P(a)=1/c$,
+the provider leaving $a$ un-unlearned with probability $\eps_o$ attains $\Delta=\eps_o/c$,
+and $\mathbb E_Qw=w(a)=c$.
+\end{proof}
+
+\begin{corollary}[Uncovered organic mass]\label{cor:uncovered}
+If the part of $Q$ not covered by $P$ has mass at least $\eps_o$, no $(\eps_o,\alpha)$ organic
+certificate issues under exact unlearning with probability more than $\alpha$, at any cohort
+size.
+\end{corollary}
+
+\begin{proof}
+The profile equal to $0$ on the support of $P$ and to $1$ elsewhere has $\Delta^o\ge\eps_o$
+and induces the same law of revealed pairs as exact unlearning (Proposition~\ref{prop:ident}).
 \end{proof}
 
 \subsection{Unknown and unbounded weights}
@@ -145,7 +190,7 @@ Section~\ref{sec:exp-detect} put to the auditor's use. Truncation handles weight
 large or infinite.
 
 \begin{proposition}[Plug-in and truncated weights]\label{prop:plugin}
-Let $\hat w\in[0,t]$ be any weight function fixed before the audit, and run
+Let $\hat w\in[0,t]$ be any weight function independent of the audited pairs, and run
 Theorem~\ref{thm:chi2}(i) with $\hat w$ in place of $w$ (and $c=t$, $V=\mathbb E_P\hat w^2$).
 It is a level-$\alpha$ certificate of $\mathbb E_P[\hat w h]<\eps_o$, and
 \[
@@ -164,9 +209,14 @@ $(1-t/w)_+=1$. Hence $\Delta^o-\mathbb E_P[\hat wh]=\mathbb E_P[(w\wedge t-\hat 
 \mathbb E_Q[(1-t/w)_+h]$, and both terms are bounded using $|h|\le1$.
 \end{proof}
 
-The truncation level trades variance ($V\le t$) against the hockey-stick term. Designs whose
-canaries cover little of the users' distribution (random strings, traps, template facts) leave
-that term close to one, so no cohort size certifies anything about organic records; designs
+The truncation level trades variance ($V\le t$) against the hockey-stick term. The $L_1$ term
+cannot be estimated from samples without further assumptions, and it absorbs any difference
+between the records used to fit $\hat w$ (for instance from consenting users) and the records
+users actually delete; the proposition is a statement about that error, not an estimate of
+it. Designs whose canaries cover little of the users' distribution (random strings, traps,
+template facts) leave the hockey-stick term close to one, and by
+Corollary~\ref{cor:uncovered} no cohort size then certifies organic leakage below that mass;
+designs
 drawn from users' records have $w\equiv1$, no slack and the smallest cohort size. Between
 the two, a design can be scored by its estimated $1+\chi^2$ and hockey-stick mass before any
 model is trained.

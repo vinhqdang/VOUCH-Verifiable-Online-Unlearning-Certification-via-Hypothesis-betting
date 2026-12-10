@@ -189,3 +189,29 @@ def test_plugin_truncation_identity():
         lhs = q @ h
         rhs = float(p @ (what * h)) + float(p @ np.abs(np.where(cov, wt, 0) - what)) + hockey
         assert lhs <= rhs + 1e-12
+
+
+def test_weighted_certificate_time_negative_mean_profile():
+    # over-forgetting (Delta^o < 0) must not slow the certificate beyond the bound
+    p, q, w = _env()
+    V = float(p @ w ** 2); c = float(w.max())
+    eps_o, alpha = 0.3, 0.05
+    h = -0.5 * np.ones(4)
+    rng = np.random.default_rng(8)
+    taus = [_weighted_run(p, w, h, eps_o, alpha, rng, 100000) for _ in range(300)]
+    upper = 2 * (V + eps_o ** 2 + c * eps_o) * (math.log(1 / alpha) + math.log(2)) / eps_o ** 2
+    assert all(t is not None for t in taus) and np.mean(taus) <= upper
+
+
+def test_weighted_certificate_tight_regime():
+    # eps_o * c << V: mean stopping time close to 2 V log(1/alpha)/eps_o^2
+    p = np.array([0.5, 0.5]); q = np.array([0.45, 0.55]); w = q / p
+    V = float(p @ w ** 2); c = float(w.max())
+    eps_o, alpha = 0.05, 1e-3
+    rng = np.random.default_rng(9)
+    taus = [_weighted_run(p, w, np.zeros(2), eps_o, alpha, rng, 400000) for _ in range(200)]
+    lead = 2 * V * math.log(1 / alpha) / eps_o ** 2
+    upper = 2 * (V + eps_o ** 2 + c * eps_o) * (math.log(1 / alpha) + math.log(2)) / eps_o ** 2
+    m = float(np.mean(taus))
+    assert 0.8 * lead <= m <= upper
+    assert upper / lead < 1.25
