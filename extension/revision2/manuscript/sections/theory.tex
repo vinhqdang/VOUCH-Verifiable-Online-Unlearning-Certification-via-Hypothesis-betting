@@ -125,10 +125,11 @@ $3{,}100$ by part (i). A two-sided certificate runs both arms at $\alpha/2$ and 
 have crossed; each arm obeys part (i) with $\log(2/\alpha)$ in place of $\log(1/\alpha)$, about
 $2{,}900$ to $3{,}700$ pairs in this example, and we do not bound the expectation of the maximum of
 the two times beyond this first-order statement. Every other design needs $1+\chi^2$ times as many
-pairs. Among candidate canary laws, the cohort-size criterion is therefore the R\'enyi divergence
+pairs against pair-level providers, and $1+\chi^2(Q_1\|P_1)$ times as many against record-level
+ones (Proposition~\ref{prop:record} below). Among candidate canary laws, the cohort-size criterion is therefore the R\'enyi divergence
 of order two, $\log(1+\chi^2(Q\|P))$; in sample-size terms, $N/(1+\chi^2)$ is the effective
 sample size of importance sampling \citep{kong1994sequential}, and the theorem shows that no
-certificate does better against a provider that realises $h^\ast$. For instance, a design that
+certificate does better against a provider that realises $h^\ast$ (or, at record level, $g^\ast$). For instance, a design that
 mixes a fraction $f$ of records drawn like users' records with records the users' distribution
 never produces has $1+\chi^2=1/f$ on the covered part.
 
@@ -167,11 +168,12 @@ Consider an audit that uses only the terms $T_i$, not the contents, such as a si
 certificate on the canary advantage, and let $Q\ne P$.
 \begin{enumerate}
 \item[(i)] With terms in $\{-1,1\}$ and two-sided leakage allowed, it certifies no tolerance
-below $\eps^\ast=\sup\{\mathbb E_Qh:\ |h|\le1,\ \mathbb E_Ph=0\}$: for $\eps\le\eps^\ast$ a profile
+up to $\eps^\ast=\sup\{\mathbb E_Qh:\ |h|\le1,\ \mathbb E_Ph=0\}$: for $\eps\le\eps^\ast$ a profile
 with $\mathbb E_Ph=0$ and $\Delta^o\ge\eps$ exists, and its terms are i.i.d.\ fair coins, the law
-of exact unlearning. By \eqref{eq:gap}, $\eps^\ast\le2\TV(P,Q)$, and a two-sided certificate on
-$|\Delta|<\eps'$ implies $|\Delta^o|<\eps'+2\TV(P,Q)$, so only tolerances above the canaries'
-distance from the users' data can be certified.
+of exact unlearning. Since $\sup_{|h|\le1}|\mathbb E_Ph-\mathbb E_Qh|=2\TV(P,Q)$, we have
+$\eps^\ast\le2\TV(P,Q)$, and a two-sided certificate on $|\Delta|<\eps'$ speaks for the users'
+data only at tolerance $\eps'+2\TV(P,Q)$. Against record-level providers the same holds with
+$g$, $P_1$, $Q_1$ in place of $h$, $P$, $Q$, and $\eps^\ast_{1}\le2\TV(P_1,Q_1)$.
 \item[(ii)] With one-sided leakage it must certify $\Delta<\Delta_{\min}$, where
 $\Delta_{\min}=\inf\{\mathbb E_Ph:\mathbb E_Qh\ge\eps,\ 0\le h\le1\}\ge\eps/\bar w$ is a
 knapsack value (Proposition~\ref{prop:weighted} with $\mu\equiv1$), and its expected cohort
@@ -187,7 +189,8 @@ when $Q\ll P$.
 \begin{proof}
 (i) Under such a profile the terms are $\pm1$ with mean $\mathbb E_Ph=0$ and independent across
 pairs, so their law is that of exact unlearning; the bound on $\eps^\ast$ and the implication
-follow from \eqref{eq:gap}. (ii) $\mathbb E_Qh\le\bar w\,\mathbb E_Ph$ for $h\ge0$ gives
+follow from the variational form of the total variation distance, which needs no absolute
+continuity. (ii) $\mathbb E_Qh\le\bar w\,\mathbb E_Ph$ for $h\ge0$ gives
 $\Delta_{\min}\ge\eps/\bar w$. In the two-point environment the profile attaining
 $\Delta_{\min}$ has i.i.d.\ terms with mean $\Delta_{\min}$, and the argument of
 Theorem~\ref{thm:chi2}(ii) applies to the term sequence alone. With $Q=\delta_a$,
@@ -195,8 +198,9 @@ $P(a)=1/\bar w$, the provider leaving $a$ un-unlearned with probability $\eps$ a
 $\Delta=\eps/\bar w$, and $\mathbb E_Qw=w(a)=\bar w$.
 \end{proof}
 
-For the mixtures of Section~\ref{sec:mixture}, $\eps^\ast$ is large: a provider that over-forgets
-the synthetic part and leaves the real part keeps the unweighted mean at zero.
+For the mixtures of Section~\ref{sec:mixture} with a fraction $f$ of real pairs, a provider that
+over-forgets the synthetic part and leaves the real part can keep the unweighted mean at zero, and
+$\eps^\ast_1=1$ for $f\le\frac12$ and $(1-f)/f$ for $f>\frac12$.
 
 \begin{corollary}[Uncovered organic mass]\label{cor:uncovered}
 If the uncovered part of $Q$ has mass $q$, then for $\eps\le q$ there is a profile with

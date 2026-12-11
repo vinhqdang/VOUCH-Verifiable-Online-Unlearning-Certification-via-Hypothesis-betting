@@ -2,8 +2,10 @@
 
 Section~\ref{sec:theory} scores a canary design by two numbers computed before any model is
 trained: the mass of the users' distribution it leaves uncovered, which no cohort size can
-certify (Corollary~\ref{cor:uncovered}), and $1+\chi^2(Q\|P)$ on the covered part, the factor by
-which it multiplies the cohort size (Theorem~\ref{thm:chi2}). This section applies the two
+certify against a provider that keeps it memorised (Corollary~\ref{cor:uncovered}), and the
+divergence $1+\chi^2$ on the covered part, the factor by which it multiplies the cohort size
+(Theorem~\ref{thm:chi2}; for providers that act on the trained record, the record-level
+$1+\chi^2(Q_1\|P_1)$ of Proposition~\ref{prop:record}). This section applies the two
 numbers to the designs in use and presents the design that minimises both.
 
 \subsection{Designs in use}
@@ -15,7 +17,8 @@ not occur in the users' data, here independent sequences of common words. \emph{
 fictitious entities with attributes from a generator, as in TOFU \citep{maini2024tofu}. The users'
 distribution places essentially no mass on random secrets or on trap sequences, so for these
 designs the uncovered mass is close to one and, by Corollary~\ref{cor:uncovered}, a certificate
-from them says nothing about the users' data whatever its size; the experiments confirm that a
+from them says nothing about the users' data whatever its size, against a provider that keeps the
+users' records memorised; the experiments confirm that a
 detector separates them perfectly. Template facts cover the users' distribution only as far as
 the template generator matches it, which the auditor cannot check without samples of users'
 records; with such samples, the next design is available.
@@ -28,8 +31,8 @@ away from the users' records, which are mostly seen once \citep{kandpal2022dedup
 
 Let the auditor hold a pool of records of the users' kind, for example contributed by
 consenting users or produced by accounts the auditor operates in the ordinary way. A
-\emph{real-record} pair consists of two records drawn independently from the pool, and a fair coin
-decides which is trained. The pair law is label-symmetric by construction, so the exact null of
+\emph{real-record} pair consists of two distinct records drawn at random from the pool, different
+pairs using disjoint records, and a fair coin decides which is trained. The pair law is label-symmetric by construction, so the exact null of
 paired audits holds without any generator and without any assumption on the pool. What the
 certificate says about the users depends on one assumption.
 

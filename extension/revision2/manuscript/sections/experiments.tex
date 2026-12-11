@@ -96,7 +96,8 @@ provider can check its own residual memorisation of the flagged records and unle
 needed. Meanwhile the users' e-mails keep nearly all their leakage: the probe advantage is
 $+0.545$ against $+0.569$ without unlearning, and the deleted users' own e-mails keep a membership
 AUC of $0.76$ against $0.77$. Each certificate is correct about its canaries and silent about the
-users' data, as Corollary~\ref{cor:uncovered} predicts for designs that cover none of it.
+users' data, as Corollary~\ref{cor:uncovered} predicts for designs that cover none of it and a
+provider that leaves the users' records memorised.
 
 \paragraph{Real-record canaries revoke it} The real-e-mail cohort with records appearing once
 raises the exact-null alarm against the selective provider in every run of every seed, with
@@ -115,7 +116,8 @@ leaves the users' e-mails partly memorised: after $400$ steps the probe advantag
 the users' membership AUC $0.54$. The real-e-mail cohort agrees ($+0.130$) and raises the alarm in
 every run. The synthetic cohorts understate this leakage: their advantages are $+0.036$ (secret)
 and $+0.083$ (trap), the secret cohort's alarm fires in $2\%$ of runs and the trap cohort's in
-$26\%$. At $\eps=0.2$ the secret and trap certificates, issued in $98\%$ and $74\%$ of runs, are
+$26\%$ (alarm rates of the canary cohorts are in the released analysis file and not in the
+table). At $\eps=0.2$ the secret and trap certificates, issued in $98\%$ and $74\%$ of runs, are
 correct also for the users' data, since $\Delta^o\approx0.13$ to $0.16$ is below $0.2$, and the
 real-e-mail cohort issues none because its advantage is too close to $\eps$ for $1{,}024$ pairs.
 The difference lies in the alarm: canaries repeated four and eight times and memorised verbatim are
