@@ -75,7 +75,13 @@ provider may use any rule on record contents, including what it can observe abou
 (metadata, repetition count), which is then part of the contents, but not the realised draw of
 the other pairs; a rule fitted on the realised corpus is covered to the extent that its decisions
 do not depend on any single pair. Nothing is assumed about the sign of $h$: over-forgetting is
-allowed.
+allowed. The pair model is an idealisation of one trained model: all terms are computed on the same
+$M$, so they are dependent through it, and the provider sees the whole corpus, cohort included.
+It holds when the provider's rule is stable, in that no single pair changes its decisions, and when
+the influence of one record's training on other pairs' terms is negligible; under exact
+unlearning it holds exactly. The theorems below are statements about one run's profile; variation
+of the profile across training runs is a separate source of variance, which the experiments report
+across seeds.
 
 Users' records, two records of the kind users delete with a hypothetical fair coin choosing
 which was trained, follow a pair law $Q$. The \emph{organic advantage} is

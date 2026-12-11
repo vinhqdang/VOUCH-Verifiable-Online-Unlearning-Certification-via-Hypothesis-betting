@@ -40,7 +40,7 @@ Canary-Aware Providers, Weighted Audits and Real-Record Canaries''}
 % Numbering continues from the main manuscript.
 \setcounter{table}{5}
 \setcounter{figure}{0}
-\setcounter{theorem}{6}
+\setcounter{theorem}{7}
 \renewcommand{\thesection}{S-\Roman{section}}
 \renewcommand{\theequation}{S\arabic{equation}}
 
@@ -77,14 +77,14 @@ Write $\F_{t-1}$ for the auditor's information after $t-1$ reveals.
 \begin{proposition}[Cost of enlarging the class]\label{prop:class}
 Let $\F'\supseteq\F$ be finite. (i) The false-certificate probability stays at most $\alpha$
 without correction for $|\F'|$; enlarging the class can only delay issuance. (ii) Under the exact
-null, a weighted average $\sum_sw_sE_s$ of the alarm's wealth processes is a nonnegative
+null, a weighted average $\sum_s\omega_sE_s$ of the alarm's wealth processes is a nonnegative
 supermartingale with initial value one, so revoking when it reaches $1/\alpha$ has error at most
-$\alpha$, and it dominates every Bonferroni rule ``revoke when some $E_s\ge1/(w_s\alpha)$''.
-(iii) In the sign model of Proposition~\ref{prop:anytime}, a leaking score with weight $w$ delays
-the oracle alarm by at most $\log(1/w)/\KL$.
+$\alpha$, and it dominates every Bonferroni rule ``revoke when some $E_s\ge1/(\omega_s\alpha)$''.
+(iii) In the sign model of Proposition~\ref{prop:anytime}, a leaking score with weight $\omega$ delays
+the oracle alarm by at most $\log(1/\omega)/\KL$.
 \end{proposition}
 
-Write $E_s$ for the wealth process of arm $s$ and $E=\sum_sw_sE_s$.
+Write $E_s$ for the wealth process of arm $s$ and $E=\sum_s\omega_sE_s$.
 \input{sections/_class_proof}
 
 \subsection{The price of continuous monitoring}
@@ -152,7 +152,7 @@ fold over five folds: a logistic regression on GPT-2 \citep{radford2019gpt2} tok
 features (mean, maximum, median and spread of the token losses, and length), which needs no
 access to the audited model, and a logistic regression on character $2$--$4$-grams, which
 needs labelled canaries. A detector's advantage $\max_\tau|\mathrm{TPR}-\mathrm{FPR}|$
-estimates a lower bound on $\gamma$; since the threshold is chosen on the evaluated scores, the
+estimates a lower bound on $\TV(P_1,Q_1)$; since the threshold is chosen on the evaluated scores, the
 estimate is biased upward, and we read it against a null reference.
 
 \begin{table}[t]
@@ -197,7 +197,7 @@ significant at the $1\%$ level, and its AUC of $0.442$ is below one half; refitt
 permuted labels thirty times gives AUCs with mean $0.498$ and minimum $0.440$, and the same
 detector separating two independent organic samples gives $0.537$. Against these canaries the
 selective provider skips $0.23$ and $0.28$ of organic records at $\eps=0.2$, which is $0.03$
-and $0.08$ above random selection. If that excess is real, it is evidence that $\gamma>0$;
+and $0.08$ above random selection. If that excess is real, it is evidence that $\TV(P_1,Q_1)>0$;
 either way these are estimates against two detector families and do not show that no stronger
 detector exists. As Section~\ref{sec:s-matched} shows, the attack is in any case
 unnecessary against this design.
@@ -213,7 +213,7 @@ semantic canary pairs (literal form, repeated $1$, $2$, $4$ or $8$ times) and $3
 \emph{organic probe} pairs: organic-matched twins with fair coins drawn by the experimenter,
 each in-twin repeated four times in one design and eight times in a second. The probes are
 part of the deletion request like any user record, and because their inclusion is randomised
-their paired sign statistic measures the organic advantage $\Delta^o_\xi$ of
+their paired sign statistic measures the organic advantage $\Delta^o$ of
 Section~\ref{M-sec:profiles} directly, with an exact null under retraining. Pythia-410M is
 fine-tuned for $800$ steps. The provider trains a character $n$-gram detector on $1{,}000$
 canaries from the public generator (fresh seed) against $1{,}000$ organic records it holds;

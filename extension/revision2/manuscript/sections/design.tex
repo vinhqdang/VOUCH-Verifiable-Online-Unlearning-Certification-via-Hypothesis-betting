@@ -30,14 +30,26 @@ Let the auditor hold a pool of records of the users' kind, for example contribut
 consenting users or produced by accounts the auditor operates in the ordinary way. A
 \emph{real-record} pair consists of two records drawn independently from the pool, and a fair coin
 decides which is trained. The pair law is label-symmetric by construction, so the exact null of
-paired audits holds without any generator, and if the pool is a sample of the users' records
-then $Q=P$, $w\equiv1$, $\chi^2=0$ and nothing is uncovered. The canary advantage is then the
-organic advantage for every provider, the unweighted audit is the weighted one, and
-Theorem~\ref{thm:chi2} gives the smallest cohort size of any design:
-$2\log(1/\alpha)/\eps^2$ to first order. A detector cannot separate the canaries from the
-users' records better than chance, so the provider has no rule to exploit.
+paired audits holds without any generator and without any assumption on the pool. What the
+certificate says about the users depends on one assumption.
 
-Three caveats apply. First, the pool must be distributed as the users' records; when it is not,
+\begin{assumption}[Exchangeable pool]\label{ass:pool}
+The pool records and the records users delete are independent draws from one record law $Q_1$,
+and the provider treats a record identically whether it arrives through the pool or from a user.
+\end{assumption}
+
+Under Assumption~\ref{ass:pool}, the canary pairs are drawn from $Q$ itself, so $w\equiv1$,
+$\chi^2=0$ and nothing is uncovered: the canary advantage is the organic advantage for every
+provider, the unweighted audit is the weighted one, and Theorem~\ref{thm:chi2} gives the smallest
+cohort size of any design for sign terms, $2\log(1/\alpha)/\eps^2$ to first order. A content
+detector cannot separate the canaries from the users' records better than chance, so the provider
+has no rule to exploit. A finite pool is a sample of $Q_1$, not $Q_1$ itself; the statement
+concerns the population from which pool and users are drawn. The assumption cannot be checked by
+the auditor from its own data, as neither the no-provenance condition of Section~\ref{sec:threat}
+can; it replaces the generator assumption of synthetic designs by a sampling assumption about
+which records reach the pool.
+
+Three caveats apply. First, when Assumption~\ref{ass:pool} fails,
 for instance because consenting users differ from the rest, the mismatch is exactly the $L_1$
 term of Proposition~\ref{prop:plugin}, and weights estimated from a larger unlabelled sample can
 correct a known shift. Second, the in-twins must be trained like users' records, in particular
@@ -45,22 +57,22 @@ seen as often; each appears once in our experiments. Third, real records carry t
 obligations of the data they come from; the auditor needs the contributors' consent to have
 their records trained and deleted, which is the service the audit tests.
 
-Power is not the obstacle that matched synthetic canaries suggested. The organic advantage of
-records seen once is a property of the model and the data, not of the design; on the
-biographies of Section~\ref{sec:exp-synthetic} it was too small to detect at our training
-budget, while on real e-mails seen once it is above one half (Section~\ref{sec:exp-real}). A
-design with $w\equiv1$ has exactly the power that the users' own data offer, no more and no
-less, which is the point: more power from canaries can come only from records the provider can
-tell apart.
+The power of a real-record design is the power that the users' own data offer: the organic
+advantage of records that appear once is a property of the model, the data and the training
+budget, not of the design. On the synthetic biographies of Section~\ref{sec:exp-synthetic} it was
+too small to detect at our budget; on real e-mails that appear once in a corpus trained for about
+$2.5$ epochs it is above one half (Section~\ref{sec:exp-real}). More power from canaries can come
+only from records the provider can tell apart.
 
 \subsection{Mixtures and the price of a mismatch}\label{sec:mixture}
 
 An auditor with few real records may mix them with synthetic canaries. If a fraction $f$ of pairs
 are real-record pairs and the rest are designs the users' distribution never produces, then
-$w=1/f$ on real pairs and $w=0$ on the others, $c=1+\chi^2=1/f$, and the weighted certificate
+$w=1/f$ on real pairs and $w=0$ on the others, $\bar w=1+\chi^2=1/f$, and the weighted certificate
 needs $1/f$ times the cohort of a pure real-record design. The unweighted audit of the same
 mixture estimates $f\Delta^o+(1-f)\Delta_{\mathrm{syn}}$, and a provider that unlearns only the
-synthetic part passes it whenever $f\Delta^o<\eps$. Section~\ref{sec:exp-weighted} runs both
+synthetic part passes it whenever $f\Delta^o<\eps$, and one that also over-forgets the
+synthetic part can push its mean to zero (Corollary~\ref{cor:unweighted}). Section~\ref{sec:exp-weighted} runs both
 audits on real model outputs.
 
 \subsection{Score classes and continuous monitoring}\label{sec:class}
