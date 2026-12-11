@@ -67,14 +67,14 @@ cost an explicit slack (Proposition~\ref{prop:plugin}).
 fair coin admits into training, keep the exact null of paired audits, need no generator, and have
 $w\equiv1$ when the auditor's pool is distributed as the records users delete
 (Section~\ref{sec:design}). On $15{,}506$ Enron e-mails \citep{klimt2004enron,zhang2019email}
-with Pythia-410M and three seeds, a provider that unlearns only the records an $n$-gram detector
+with Pythia-410M and five seeds, a provider that unlearns only the records an $n$-gram detector
 flags passes VOUCH's paired audit on copyright-trap canaries in $99\%$ of runs and on
-secret-sharer canaries in two of three seeds, while real-e-mail pairs, each appearing once in the
-corpus, revoke it in every run. Their advantage, $+0.53$, matches that of the users' own records
+secret-sharer canaries in three of five seeds, while real-e-mail pairs, each appearing once in the
+corpus, revoke it in every run. Their advantage, $+0.54$, matches that of the users' own records
 planted the same way, $+0.55$, and the deleted users' e-mails keep a membership AUC of $0.76$
 (Section~\ref{sec:exp-real}). Real-record canaries also detect the residual leakage that honest
 NPO unlearning leaves in the users' e-mails, which the synthetic canaries understate, and they
-certify retraining in every run.
+certify retraining in $95\%$ to $100\%$ of runs, as the level allows.
 
 \item \textbf{The theory on real model outputs.} Resampling the audit terms of the trained
 models into mixed canary designs reproduces the predictions: an unweighted audit of a mixture
@@ -106,7 +106,7 @@ of the pipeline, not the leakage of the particular records users deleted, which 
 separately by membership inference. Real-record canaries require the auditor to hold records of
 the users' kind, for instance contributed by consenting users, and to inject them through the
 ordinary data path. The real-data experiment uses one model size, one unlearning method and
-three seeds. Section~\ref{sec:discussion} discusses these limits.
+five seeds. Section~\ref{sec:discussion} discusses these limits.
 
 \paragraph{Organisation} Section~\ref{sec:model} defines the audit and the threat model.
 Section~\ref{sec:theory} gives the theory and Section~\ref{sec:design} the designs.

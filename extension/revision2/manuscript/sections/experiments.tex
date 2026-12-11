@@ -74,8 +74,8 @@ pre-training, but the size of the organic advantage is specific to this setting.
 
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
-\caption{Real e-mails, Pythia-410M, NPO, three seeds. Canary designs: pooled sign advantage
-$\hat\Delta$ and fraction of runs ($3$ seeds $\times$ $40$ reveal orders) in which VOUCH issues a
+\caption{Real e-mails, Pythia-410M, NPO, five seeds. Canary designs: pooled sign advantage
+$\hat\Delta$ and fraction of runs ($5$ seeds $\times$ $40$ reveal orders) in which VOUCH issues a
 two-sided $(0.2,0.05)$ certificate on the cohort advantage (I). Users (organic probes, not part of
 any audit design): pooled sign advantage $\hat\Delta^o$ and fraction of runs in which VOUCH's
 exact-null alarm on the probes fires (R, evidence of any leakage, not a failed certificate). AUC:
@@ -88,37 +88,38 @@ appears $k$ times in the corpus.}
 \subsection{Real-record canaries catch the canary-aware provider}\label{sec:exp-real}
 
 \paragraph{Synthetic canaries pass the selective provider} Table~\ref{tab:realdata} shows that
-the provider that unlearns only flagged records removes the trap advantage ($+0.003$ after $400$
-steps), and VOUCH certifies the trap cohort in $99\%$ of runs, the majority verdict in all three
-seeds. Its secret advantage is removed in two seeds and not in the third, where $+0.27$ remains,
-so the secret cohort is certified in $67\%$ of runs, the majority verdict in two of three seeds; a
+the provider that unlearns only flagged records removes the trap advantage ($+0.002$ after $400$
+steps), and VOUCH certifies the trap cohort in $99\%$ of runs, the majority verdict in all five
+seeds. Its secret advantage is removed in three seeds (at most $+0.08$) and not in the other two,
+where $+0.18$ and $+0.27$ remain, so the secret cohort is certified in $58\%$ of runs, the majority
+verdict in three of five seeds; a
 provider can check its own residual memorisation of the flagged records and unlearn more where
 needed. Meanwhile the users' e-mails keep nearly all their leakage: the probe advantage is
-$+0.545$ against $+0.569$ without unlearning, and the deleted users' own e-mails keep a membership
+$+0.550$ against $+0.565$ without unlearning, and the deleted users' own e-mails keep a membership
 AUC of $0.76$ against $0.77$. Each certificate is correct about its canaries and silent about the
 users' data, as Corollary~\ref{cor:uncovered} predicts for designs that cover none of it and a
 provider that leaves the users' records memorised.
 
 \paragraph{Real-record canaries revoke it} The real-e-mail cohort with records appearing once
 raises the exact-null alarm against the selective provider in every run of every seed, with
-advantage $+0.531$, within $0.015$ of the probe advantage, as Proposition~\ref{prop:ident}
+advantage $+0.544$, within $0.006$ of the probe advantage, as Proposition~\ref{prop:ident}
 predicts for $w\equiv1$. Its advantage is far above $\eps$, so no certificate could correctly
 issue. Records that appear once are not powerless on this data: without unlearning they keep an
 advantage of $+0.55$, and the users' e-mails, which also appear once, are detectable by membership
 inference.
 
-\paragraph{Validity} After retraining, the real-e-mail cohorts are certified in every run (raw
-advantages $+0.027$ and $-0.026$), and the alarm on the probes fires in $4\%$ of runs, consistent
-with the level. The secret and trap cohorts are certified in $99\%$.
+\paragraph{Validity} After retraining, the real-e-mail cohorts are certified in $95\%$ and $100\%$ of runs (raw
+advantages $+0.020$ and $-0.003$), and the exact-null alarm fires in $5\%$ of runs on the
+real-e-mail cohort and in $3\%$ on the probes, consistent with the level $\alpha=0.05$. The secret and trap cohorts are certified in $99\%$.
 
 \paragraph{Honest unlearning leaves residual leakage, and only real records show it} Honest NPO
-leaves the users' e-mails partly memorised: after $400$ steps the probe advantage is $+0.161$ and
-the users' membership AUC $0.54$. The real-e-mail cohort agrees ($+0.130$) and raises the alarm in
-every run. The synthetic cohorts understate this leakage: their advantages are $+0.036$ (secret)
-and $+0.083$ (trap), the secret cohort's alarm fires in $2\%$ of runs and the trap cohort's in
-$26\%$ (alarm rates of the canary cohorts are in the released analysis file and not in the
-table). At $\eps=0.2$ the secret and trap certificates, issued in $98\%$ and $74\%$ of runs, are
-correct also for the users' data, since $\Delta^o\approx0.13$ to $0.16$ is below $0.2$, and the
+leaves the users' e-mails partly memorised: after $400$ steps the probe advantage is $+0.138$ and
+the users' membership AUC $0.55$. The real-e-mail cohort agrees ($+0.147$) and raises the alarm in
+every run. The synthetic cohorts understate this leakage: their advantages are $+0.052$ (secret)
+and $+0.091$ (trap), the secret cohort's alarm fires in $3\%$ of runs and the trap cohort's in
+$35\%$ (alarm rates of the canary cohorts are in the released analysis file and not in the
+table). At $\eps=0.2$ the secret and trap certificates, issued in $97\%$ and $65\%$ of runs, are
+correct also for the users' data, since $\Delta^o\approx0.14$ to $0.15$ is below $0.2$, and the
 real-e-mail cohort issues none because its advantage is too close to $\eps$ for $1{,}024$ pairs.
 The difference lies in the alarm: canaries repeated four and eight times and memorised verbatim are
 removed faster than the users' records by the same unlearning run, so a synthetic audit reports no
@@ -160,23 +161,24 @@ $0.25$ and $0.1$.}
 \end{table}
 
 \paragraph{The unweighted audit is fooled, the weighted one is not} Table~\ref{tab:weighted}
-confirms the prediction. On the selective provider, whose organic advantage is $+0.531$, the
-unweighted audit of a design with a quarter of real pairs issues a certificate in $33\%$ of
-replicates and with a tenth in $98\%$, because the mixture's advantage $f\Delta^o$ falls below
+confirms the prediction. On the selective provider, whose organic advantage is $+0.544$, the
+unweighted audit of a design with a quarter of real pairs issues a certificate in $28\%$ of
+replicates and with a tenth in $96\%$, because the mixture's advantage $f\Delta^o$ falls below
 $\eps$. The weighted certificate never issues for it. With $f=1$ the two coincide. On the honest
-provider, whose organic advantage $+0.130$ is below $\eps$, every certificate is correct, and the
+provider, whose organic advantage $+0.147$ is below $\eps$, every certificate is correct, and the
 weighted one issues less often because its variance is larger.
 
 \paragraph{The cost scales with $1+\chi^2$} Table~\ref{tab:weighted-n} shows the price on the
-retrained model. With real pairs only, the weighted certificate issues in $53\%$ of replicates at
-$256$ pairs and $99\%$ at $1{,}024$; with $f=0.25$ it needs about four times as many pairs ($54\%$ at
-$1{,}024$, $93\%$ at $2{,}048$), and with $f=0.1$ it issues in $39\%$ at $2{,}048$. At $\eps=0.1$ the
-real-record design needs about four times the cohort of $\eps=0.2$ ($46\%$ at $1{,}024$, $77\%$ at
+retrained model. With real pairs only, the weighted certificate issues in $46\%$ of replicates at
+$256$ pairs and $96\%$ at $1{,}024$; with $f=0.25$ it needs about four times as many pairs ($43\%$ at
+$1{,}024$, $82\%$ at $2{,}048$), and with $f=0.1$ it issues in $27\%$ at $2{,}048$. At $\eps=0.1$ the
+real-record design needs about four times the cohort of $\eps=0.2$ ($27\%$ at $1{,}024$, $54\%$ at
 $2{,}048$), and mixtures with $f\le0.25$ do not certify within $2{,}048$ pairs. The observed scaling in $1/f$ and
 $1/\eps^2$ is the one Theorem~\ref{thm:chi2} predicts. The theorem's bound of part (i) concerns the
 expected time of one arm, while the table reports whether both arms crossed within $N$ pairs; with
-$N=2{,}048$ the median issuance time among replicates that issued is $260$ pairs for $f=1$ and $936$
-for $f=0.25$ at $\eps=0.2$, against bounds of about $270$ and $1{,}060$. These medians condition on
+$N=2{,}048$ the median issuance time among replicates that issued is $294$ pairs for $f=1$ and $979$
+for $f=0.25$ at $\eps=0.2$, against one-arm bounds of about $270$ and $1{,}060$; the time at which
+both arms have crossed can exceed the expected time of one. These medians condition on
 issuance and are biased low where issuance is incomplete.
 
 \paragraph{What this experiment shows} The resampling treats each seed's terms as i.i.d.\ draws
