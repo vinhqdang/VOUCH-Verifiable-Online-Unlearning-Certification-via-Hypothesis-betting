@@ -1,0 +1,108 @@
+\section{Introduction}\label{sec:intro}
+
+\IEEEPARstart{A} user who asks a model provider to delete their data receives, at best, an
+assurance that an unlearning routine was run. The evidence that can be produced without
+trusting the provider's own report is statistical: plant records whose fate the auditor knows,
+ask for their deletion, and test whether the deployed model still favours them. The
+secret-sharer methodology \citep{carlini2019secret}, privacy auditing with randomly included
+canaries \citep{steinke2023privacy}, copyright traps \citep{meeus2024traps} and paired ghost
+canaries with an anytime-valid certificate \citep{dang2026vouch} all follow this pattern, and
+membership-inference tests on a forget set \citep{shi2024muse,hayes2024inexact} are its
+unplanted variant.
+
+Every such audit certifies a statement about the planted records. The statement that matters
+to users is about their own records, and the two coincide only if the provider processes
+canaries exactly as it processes everything else. A provider with an incentive to pass the
+audit cheaply can unlearn carefully what the auditor will check and cut corners elsewhere, and
+it needs only to recognise canaries by their content. Random secrets, trap sequences of common
+words and template facts are easy to recognise. A first analysis bounds the leakage such a
+provider can hide by the canaries' detectability; that bound follows from linearity alone
+(Section~\ref{sec:theory}), the detectability it involves can only be estimated from below, and
+the mitigation it suggests, canaries drawn from a generator of organic-looking records,
+presumes a generator that matches the users' distribution.
+
+This paper asks a different question: not how much a provider can hide from a given audit, but
+what an auditor must pay to certify the users' data against every content-based provider. The
+answer has an exact form. It identifies the quantity that a canary design should minimise,
+shows that the audits in use cannot certify the users' data at any cohort size, and points to a
+design that needs no generator: canaries made of users' own records.
+
+\paragraph{Threat} A \emph{canary-aware} provider sees the training corpus and the forget set,
+including the planted records, and may decide by any rule on a record's content how thoroughly
+to unlearn it. It does not see the auditor's coins. Provenance attacks, in which canaries reach
+the provider through a distinguishable channel, and providers that deviate from the committed
+pipeline are out of scope; the former must be closed by the injection protocol and the latter
+by attestation \citep{eisenhofer2025verifiable}.
+
+\paragraph{Contributions}
+\begin{itemize}
+\item \textbf{The cost of certifying users' data.} Let $P$ be the auditor's law of canary pairs
+and $Q$ the law of users' records planted the same way. Weighting each canary's audit term by
+$w=dQ/dP$ identifies the users' leakage for every provider, honest or not, without assuming
+the sign of the leakage (Proposition~\ref{prop:ident}). A betting certificate on the weighted
+terms is valid at every stopping time, and its expected cohort size under exact unlearning is
+at most $2(V+\eps^2+c\eps)(\log\frac1\alpha+\log2)/\eps^2$ with $V=1+\chi^2(Q\|P)$ and $c$ the
+largest weight. A canary-aware provider that leaves each record un-unlearned in proportion to
+$w$ forces every certificate to use at least $2V(1-x^2)\log\frac1\alpha/\eps^2$ pairs,
+$x=\eps c/V$ (Theorem~\ref{thm:chi2}). The two bounds agree to first order, so $1+\chi^2(Q\|P)$,
+equivalently the R\'enyi divergence of order two, is the price of the mismatch between canaries
+and the data they stand for. Canaries from the users' own distribution need about
+$2{,}400$ to $3{,}100$ pairs to certify leakage below $0.05$ at $\alpha=0.05$.
+
+\item \textbf{What existing audits cannot do.} Audits that use only the audit terms, not the
+contents, which covers the secret sharer, copyright traps, VOUCH and paired membership
+inference, cannot certify the users' leakage at any cohort size when $Q\ne P$ and the provider
+may over-forget some records while keeping others: a provider exists whose terms are
+distributed exactly as under exact unlearning. Under one-sided leakage they pay $c^2$ where
+the weighted certificate pays $1+\chi^2\le c$ (Corollary~\ref{cor:unweighted}). If the canaries
+cover only part of the users' distribution, no audit certifies leakage below the uncovered mass
+(Corollary~\ref{cor:uncovered}). Random secrets and trap sequences cover none of it. Estimated
+and truncated weights cost an explicit slack (Proposition~\ref{prop:plugin}).
+
+\item \textbf{Real-record canaries.} Pairs of real records of the users' kind, one of which a
+fair coin admits into training, have $w\equiv1$, keep the exact null of paired audits, and need
+no generator (Section~\ref{sec:design}). On $15{,}506$ Enron e-mails
+\citep{klimt2004enron,zhang2019email} with Pythia-410M, a provider that unlearns only the
+records an $n$-gram detector flags obtains certificates from secret-sharer and copyright-trap
+canaries in $61\%$ to $99\%$ of runs, while real-e-mail pairs seen once revoke it in every run;
+their advantage, $+0.53$, matches that of the users' own records planted the same way, $+0.55$,
+and the deleted users' e-mails keep a membership AUC of $0.76$
+(Section~\ref{sec:exp-real}). The same canaries also revoke an honest provider whose NPO
+unlearning left the users' e-mails partly memorised, which synthetic canaries certify in up to
+$98\%$ of runs, and they certify retraining in every run.
+
+\item \textbf{The theory on real model outputs.} Resampling the audit terms of the trained
+models into mixed canary designs reproduces the predictions: an unweighted audit of a mixture
+of real-e-mail and trap pairs certifies the selective provider, the weighted certificate never
+does, and its cohort size grows with $1+\chi^2$ (Section~\ref{sec:exp-weighted}).
+\end{itemize}
+
+We also report synthetic experiments in condensed form: canary
+detection, an end-to-end selective provider on fictitious biographies, and the invalidity of
+membership-inference audits with an unmatched holdout (Section~\ref{sec:exp-synthetic} and the
+supplement).
+
+\paragraph{Novelty relative to the closest work} VOUCH \citep{dang2026vouch} introduced paired
+ghost canaries and an anytime-valid certificate on the canary cohort; its threat model assumes
+that the provider does not special-case canaries. \citet{zhang2024verification} show that a
+dishonest provider can defeat existing verification strategies. Importance weighting under
+covariate shift \citep{shimodaira2000improving} and its R\'enyi-divergence sample complexity in
+learning \citep{cortes2010learning} are classical. What is new is the adversarial, sequential
+setting: a provider that chooses its leakage profile with knowledge of the auditor's design, a
+certificate valid at every stopping time, and matching lower and upper bounds on the cohort
+size, together with the impossibility results for unweighted audits and the real-record design
+and its evaluation on real users' data.
+
+\paragraph{Scope} The certificate concerns the \emph{organic advantage}, the leakage that the
+same pipeline run shows on users' records planted like canaries; it is a counterfactual quantity
+of the pipeline, not the leakage of the particular records users deleted, which we measure
+separately by membership inference. Real-record canaries require the auditor to hold records of
+the users' kind, for instance contributed by consenting users, and to inject them through the
+ordinary data path. The real-data experiment uses one model size, one unlearning method and
+three seeds. Section~\ref{sec:discussion} discusses these limits.
+
+\paragraph{Organisation} Section~\ref{sec:model} defines the audit and the threat model.
+Section~\ref{sec:theory} gives the theory and Section~\ref{sec:design} the designs.
+Section~\ref{sec:experiments} reports the experiments, Section~\ref{sec:related} related work
+and Section~\ref{sec:discussion} limitations. The supplement contains additional proofs and
+results.

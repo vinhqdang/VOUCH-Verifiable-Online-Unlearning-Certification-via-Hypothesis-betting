@@ -1,0 +1,94 @@
+\section{Audit and threat model}\label{sec:model}
+
+\subsection{Parties and pipeline}
+
+A \emph{provider} fine-tunes a model on a corpus, receives deletion requests, applies an
+unlearning routine to a forget set and deploys the resulting model $M$. An \emph{auditor}
+wants evidence that the routine removed the influence of the forget set without trusting the
+provider's report. Before training, the auditor draws canary pairs with contents
+$C_i=(c_i^0,c_i^1)$, $i=1,2,\dots$, from a \emph{pair law} $P$ that it chooses and can sample,
+and independent fair coins $b_i\sim\Bern(\frac12)$. The \emph{in-twin} $c_i^{b_i}$ is inserted
+into the training corpus through the ordinary data path and later into the forget set; the
+\emph{ghost twin} $c_i^{1-b_i}$ is never trained on. The auditor commits to the contents and
+coins (VOUCH uses a Merkle commitment) and opens a coin only when its pair is audited.
+
+The law $P$ is \emph{label-symmetric}: $(c^0,c^1)\sim P$ implies $(c^1,c^0)\sim P$. This is a
+property of the auditor's sampler; it holds, for example, when the two twins are independent
+draws from one record law, or when an unordered pair is drawn and ordered by a coin.
+
+\subsection{The audit}
+
+A \emph{score} $s(M,c)$ measures how much the model favours a record, for example the mean
+token log-probability of a record or of a secret after its prompt. A finite class $\F$ of
+scores is declared before any query. For a pair and a score the auditor computes
+$D_i=s(M,c_i^{\mathrm{in}})-s(M,c_i^{\mathrm{ghost}})$ and an \emph{audit term}
+$T_i\in[-1,1]$, a bounded function of the pair's score differences. For sign-based audits
+$T_i=2Z_i-1$ with $Z_i=\mathbf 1[D_i>0]$ and ties split by a committed coin. The \emph{canary
+advantage} of a cohort is the average of its terms; it is zero in expectation under exact
+unlearning, positive when in-twins are still favoured and negative when they are scored
+conspicuously low, which is leakage as well.
+
+\paragraph{The exact null} If $M$ is conditionally independent of the coins given the
+contents, as under retraining from scratch, then the term of the pair opened at each step of a
+reveal order chosen independently of the terms has conditional mean zero given everything
+opened before, by label symmetry \cite[Thm.~1]{dang2026vouch}. No independence between pairs is
+needed.
+
+\paragraph{The cohort certificate} VOUCH reveals the pairs in a uniformly random order and, for
+each score and direction, bets against the hypothesis that the cohort advantage is at least
+$\eps$, using a without-replacement boundary; by Ville's inequality a two-sided $(\eps,\alpha)$
+certificate (ISSUED), stating that the realised cohort advantage is below $\eps$ in absolute
+value for every declared score, is false with probability at most $\alpha$ under arbitrary
+dependence between pairs \cite[Thm.~2]{dang2026vouch}. A separate process tests the exact null
+and raises an alarm (REVOKED); a run that does neither is UNDETERMINED. We use VOUCH as the
+audit engine in the experiments. The results of Section~\ref{sec:theory} concern any audit
+whose evidence is a sequence of revealed pairs and bounded terms.
+
+\subsection{Threat model}\label{sec:threat}
+
+The provider runs the committed training and unlearning pipeline on the committed data, but the
+pipeline may treat records differently according to their content: before seeing any coin it
+chooses a measurable rule that maps each record to the treatment it receives, for example
+whether it is unlearned and with how many steps. We call such a provider \emph{canary-aware}.
+It sees every record of the corpus and of the forget set, including canaries, may hold labelled
+examples of the auditor's design (the generator may be public), and may count repetitions in
+the corpus. It sees neither the coins nor which twin of a pair was trained, since only the
+in-twin enters its data. Its goal is to pass the audit while leaving as much of the users' data
+as possible un-unlearned.
+
+\emph{Out of scope.} A provider that recognises canaries by the channel through which they
+arrive defeats any content-based guarantee; canaries must enter as ordinary user data, and any
+remaining visible difference, such as account metadata, is then part of a record's content
+below. A provider that runs a different pipeline or serves a different model to the auditor is
+addressed by cryptographic proofs of unlearning \citep{eisenhofer2025verifiable}.
+
+\subsection{Leakage profiles and the organic advantage}\label{sec:profiles}
+
+A pipeline run and the provider's rule induce a \emph{leakage profile}
+\[
+h(c)=\mathbb E\bigl[T_i\mid C_i=c\bigr]\in[-1,1],
+\]
+the expected term of a pair with contents $c$, over the coin and the remaining randomness. We
+work in the \emph{pair model}: the profile is a function of a pair's contents alone, fixed before
+the cohort is drawn, and given the contents the terms of different pairs are independent. The
+provider may use any rule on record contents, including what it can observe about a record
+(metadata, repetition count), which is then part of the contents, but not the realised draw of
+the other pairs; a rule fitted on the realised corpus is covered to the extent that its decisions
+do not depend on any single pair. Nothing is assumed about the sign of $h$: over-forgetting is
+allowed.
+
+Users' records, two records of the kind users delete with a hypothetical fair coin choosing
+which was trained, follow a pair law $Q$. The \emph{organic advantage} is
+\[
+\Delta^o=\mathbb E_Q\,h,
+\]
+the advantage that the same run would show on users' records planted like canaries, and the
+\emph{canary advantage} is $\Delta=\mathbb E_P\,h$. The organic advantage presumes that the
+provider treats a record identically whether it arrives as a canary or as a user's record, which
+is the no-provenance condition above. It is membership leakage under randomised inclusion,
+evaluated on records of the users' kind; it is not the leakage of the particular records users
+deleted, which were not included by a coin and may be repeated or correlated, and which we
+measure separately in the experiments. An \emph{$(\eps,\alpha)$ organic certificate} is a
+stopping time $\tau$ of the revealed pairs, external randomisation allowed, at which the auditor
+declares $\Delta^o<\eps$, such that $\Pr[\tau<\infty]\le\alpha$ under every profile with
+$\Delta^o\ge\eps$; a two-sided certificate runs a second arm for $\Delta^o>-\eps$.

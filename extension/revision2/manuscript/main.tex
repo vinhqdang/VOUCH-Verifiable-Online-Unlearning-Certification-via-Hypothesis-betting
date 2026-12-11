@@ -1,0 +1,76 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{xurl}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument[S-]{supplement}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\TV}{\mathrm{TV}}
+
+\begin{document}
+
+\title{Certifying Unlearning of the Data Users Delete:\\ Canary-Aware Providers, Weighted Audits\\
+and Real-Record Canaries}
+
+\author{Quang-Vinh~Dang%
+\thanks{Q.-V.~Dang is with British University Vietnam, Hung Yen, Vietnam
+(e-mail: vinh.dq4@buv.edu.vn; ORCID: 0000-0002-3877-8024).}}
+
+\markboth{Manuscript}%
+{Dang: Certifying Unlearning of the Data Users Delete}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Machine unlearning, auditing, canaries, membership inference, importance weighting,
+sequential testing, e-values, large language models.
+\end{IEEEkeywords}
+
+\input{sections/intro}
+\input{sections/model}
+\input{sections/theory}
+\input{sections/design}
+\input{sections/experiments}
+\input{sections/related}
+\input{sections/discussion}
+
+\section*{Acknowledgment}
+The AI assistant Claude (Anthropic) was used to support writing and coding. The author reviewed all
+AI-assisted content and takes full responsibility for the content of this paper.
+
+\section*{Code and data availability}
+The e-mails are the public AESLC release of the Enron corpus; all other records are fictitious
+and generated deterministically from committed seeds. Code, per-seed results and the scripts that produce every table and figure are available at
+\url{https://github.com/vinhqdang/VOUCH-Verifiable-Online-Unlearning-Certification-via-Hypothesis-betting},
+directory \texttt{extension/} (manuscript sources in \texttt{extension/revision2/manuscript/}).
+
+\bibliographystyle{IEEEtranN}
+\bibliography{refs}
+
+\end{document}

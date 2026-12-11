@@ -1,0 +1,48 @@
+\section{Discussion and limitations}\label{sec:discussion}
+
+\paragraph{Recommendations for auditors} Four follow from the results. First, a certificate on
+canaries speaks for the users' data only through the density ratio between the two laws; an
+audit should state the law its canaries are drawn from and, when it is not the users' law, weight
+the terms and report the estimated $1+\chi^2$ and uncovered mass. Second, the cheapest design is
+made of users' own records, which requires a pool of records contributed with consent and an
+injection path indistinguishable from ordinary use. Third, canaries should be trained as users'
+records are, in particular not repeated when users' records are not. Fourth, a membership-inference
+audit should compare members with non-members drawn from one population, as ghost twins and the
+holdout of our real-data experiment are.
+
+\paragraph{What the certificate covers} The organic advantage is counterfactual: the leakage the
+run shows on users' records planted like canaries. It equals the leakage of the records users
+actually deleted only to the extent that those records are distributed like the auditor's pool and
+were trained in the same way. In our experiment the two measures agreed, but users who delete
+their data may differ from those who contribute it, and deleted records may be repeated or
+correlated. Proposition~\ref{prop:plugin} quantifies a known shift; an unknown one remains outside
+any audit that only sees samples.
+
+\paragraph{Scope of the theory} The pair model assumes that the leakage profile is a fixed function
+of a pair's contents and that the terms of different pairs are conditionally independent; the
+cohort certificate of VOUCH needs neither, but it certifies only the canaries. A provider whose rule
+depends on the realised cohort, or whose unlearning of one record affects others, is covered only
+approximately. The lower bound assumes that the provider can realise the least-favourable profile,
+which requires memorisation at least as large as that profile. The constants assume terms bounded
+by one, as for sign terms.
+
+\paragraph{Scope of the evaluation} The real-data experiment uses Pythia-410M, NPO, one e-mail
+corpus and three seeds; the end-to-end synthetic experiment adds eight seeds on biographies. The
+provider's detectors are character $n$-gram classifiers, which suffice for the designs tested; a
+real-record design has no detector to exploit by construction, but a provider with side information
+about the auditor's pool, for example its contributors' identities, would have one. The weighted
+experiment resamples measured terms rather than training models on mixed designs. We did not test
+gradient ascent or larger models on real data.
+
+\section{Conclusion}\label{sec:conclusion}
+
+A planted-canary audit certifies the canaries. To certify the data users delete against a provider
+that may recognise canaries, the auditor must weight each canary by how likely it is to be a user's
+record, and the expected cohort size is then $2(1+\chi^2)\log(1/\alpha)/\eps^2$ to first order, with
+a matching lower bound from a provider that hides leakage in proportion to the weights. Audits that
+ignore the weights cannot certify the users' data at all once over-forgetting is allowed, and
+canaries that miss the users' distribution, such as random secrets and trap sequences, cannot certify
+it at any cohort size. Canaries made of users' own records remove the mismatch. On real e-mails they
+caught a provider that passed secret-sharer and copyright-trap audits, agreed with the leakage of
+the users' deleted e-mails, and exposed incomplete honest unlearning that the synthetic canaries
+certified.

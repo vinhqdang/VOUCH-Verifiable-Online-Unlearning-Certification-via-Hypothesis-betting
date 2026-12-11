@@ -1,0 +1,55 @@
+\section{Related work}\label{sec:related}
+
+\paragraph{Planted-record audits} The secret-sharer methodology plants random secrets and
+measures their exposure \citep{carlini2019secret}. Privacy auditing with canaries estimates a
+lower bound on the privacy parameter of a training algorithm from randomly included canaries
+\citep{steinke2023privacy}, and copyright traps plant sequences so that their inclusion in
+training can be tested later \citep{meeus2024traps}. VOUCH \citep{dang2026vouch} adds a paired
+control and betting e-processes \citep{waudbysmith2024,ramdas2023game,shafer2021testing,
+grunwald2024safe} to certify one unlearning run with an exact null. These audits certify a
+property of the planted records; none of them asks what the certificate says about the users'
+data when the provider can tell the two apart, and their statistics use the audit terms alone,
+which Corollary~\ref{cor:unweighted} shows to be insufficient for that purpose.
+
+\paragraph{Adversarial providers and verification} \citet{thudi2022necessity} argue that
+approximate unlearning cannot be audited from weights alone. \citet{zhang2024verification} show
+that a dishonest provider can pass existing families of verification strategies while retaining
+the data; we characterise the auditor's cost of closing this gap for planted-record audits.
+Cryptographic proofs of unlearning \citep{eisenhofer2025verifiable} attest that a committed
+computation ran and are complementary: they exclude deviation from the pipeline, while our threat
+is a pipeline that is run faithfully but treats records by content. \citet{yu2025impossibility}
+show that retraining-based definitions are ill-posed for multi-stage pipelines, one reason paired
+audits avoid a retrained reference.
+
+\paragraph{Importance weighting and sequential testing} Reweighting by a density ratio corrects
+covariate shift \citep{shimodaira2000improving}, and the sample complexity of importance-weighted
+learning is governed by R\'enyi divergences between the two laws, in particular of order two
+\citep{cortes2010learning}. Our setting differs in that the leakage profile is chosen by an
+adversary that knows the canary law, the auditor's test must be valid at every stopping time, and
+the lower bound is minimax over providers. The upper bound uses a betting e-process and Ville's
+inequality; the lower bound uses the change-of-measure argument of sequential testing
+\citep{wald1945sequential,kaufmann2016complexity}.
+
+\paragraph{Membership inference as an audit} Score-based attacks threshold the loss, its zlib
+ratio \citep{carlini2021extracting} or Min-K\% Prob \citep{shi2024mink}; LiRA calibrates per
+example with shadow models \citep{carlini2022lira}, and \citet{hayes2024inexact} show that
+population-level attacks overstate unlearning. \citet{zhang2024mia} establish that membership
+scores cannot prove training on given data without randomised inclusion.
+\citet{duan2024membership} find attacks near chance when members and non-members share a
+distribution, and \citet{das2024blind} show that classifiers that never query the model match
+published attacks on shifted benchmarks. Our results add the unlearning-audit consequence: an
+unmatched holdout accuses an honest provider, and real records with randomised inclusion give a
+valid paired audit of the users' data. Memorisation grows with repetition
+\citep{carlini2023quantifying,kandpal2022deduplicating}, which is why repeated canaries are both
+more powerful and more recognisable.
+
+\paragraph{Evaluating unlearning} Gradient ascent, NPO \citep{zhang2024npo}, SimNPO
+\citep{fan2025simnpo} and representation misdirection \citep{li2024wmdp} are evaluated on TOFU
+\citep{maini2024tofu} and MUSE \citep{shi2024muse}. Their metrics have been shown to overstate
+forgetting: unlearned knowledge returns after benign relearning \citep{hu2025jogging}, under
+quantisation \citep{zhang2025quantization} and under lightweight attacks
+\citep{lucki2024adversarial}, and forget-quality metrics track surface behaviour
+\citep{wang2025towards,yuan2025closer,feng2025existing}; see
+\citet{liu2025rethinking,xue2026survey} for surveys. Our honest-provider result is an instance at
+the audit level: synthetic canaries certified unlearning that left the users' e-mails partly
+memorised.

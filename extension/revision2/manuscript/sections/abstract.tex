@@ -1,0 +1,19 @@
+Unlearning audits plant canary records in a model's training data, request their deletion,
+and test whether the deployed model still favours them. A certificate on canaries speaks for
+the data users delete only if the provider cannot treat the two differently, and providers can
+recognise canaries by their content. We ask what it costs to certify the users' data instead.
+Let $P$ be the auditor's canary law and $Q$ the law of users' records. Weighting each
+canary's audit term by $dQ/dP$ identifies the users' leakage for every provider, and a betting
+certificate on the weighted terms needs at most
+$2(1+\chi^2(Q\|P)+\eps^2+c\eps)(\log\frac1\alpha+\log2)/\eps^2$ canary pairs, where $c$ bounds
+the weights. A canary-aware provider that leaves each record in proportion to its weight forces
+every certificate to use at least $2(1+\chi^2)(1-x^2)\log\frac1\alpha/\eps^2$ pairs, with
+$x=\eps c/(1+\chi^2)$, so for small $\eps$ the cohort size is $\Theta((1+\chi^2)\log\frac1\alpha/\eps^2)$.
+Audits that ignore the contents, as the published ones we know of do, cannot certify the users'
+data at all once over-forgetting is allowed, and no audit can when the canaries miss part of
+the users' distribution, as random secrets and copyright traps do. Canaries drawn from users'
+own records have $\chi^2=0$ and need no generator. On Enron e-mails with Pythia-410M, a
+provider that unlearns only what an $n$-gram detector flags obtains certificates from
+secret-sharer and copyright-trap canaries, while pairs of real e-mails, each seen once, revoke
+it in every run and agree with the leakage of the users' own deleted e-mails. Reweighting
+real model outputs reproduces the predicted cost of mismatched designs.

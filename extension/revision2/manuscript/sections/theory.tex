@@ -1,0 +1,244 @@
+\section{Certifying the users' data}\label{sec:theory}
+
+Throughout, the auditor knows its canary law $P$. Write $w=dQ/dP$ for the density ratio of the
+users' pair law with respect to it, with $w=\infty$ on the part of $Q$ not covered by $P$, and
+$\chi^2=\chi^2(Q\|P)=\mathbb E_P[w^2]-1$ and $c=\operatorname{ess\,sup}_P w$.
+Theorem~\ref{thm:chi2} assumes that the auditor also knows $w$, or valid upper bounds on $c$ and
+$V=1+\chi^2$, which keep the level and increase the cost; Proposition~\ref{prop:plugin} removes
+that assumption. A committed cohort of $N$ pairs is the first $N$ draws, revealed in a uniformly
+random order; statements about the stopping time $\tau$ assume $N$ large enough, and $h$ is the
+profile of the run at that $N$.
+
+\subsection{Identification}
+
+\begin{proposition}[Importance-weighted identification]\label{prop:ident}
+If $Q\ll P$, then $\Delta^o=\mathbb E_P[w h]$, and $Y_i=w(C_i)\,T_i$ are i.i.d.\ with
+$\mathbb E Y_i=\Delta^o$ and $\mathbb E Y_i^2\le1+\chi^2$, for every leakage profile. If
+$Q\not\ll P$, the part of $Q$ outside the support of $P$ carries leakage that no audit on
+these canaries observes: two profiles that differ only there induce the same law of
+$(C_i,T_i)$.
+\end{proposition}
+
+\begin{proof}
+$\mathbb E_Q h=\int h\,w\,dP$ and $\mathbb E[Y_i\mid C_i]=w(C_i)h(C_i)$;
+$\mathbb E Y_i^2=\mathbb E_P[w^2\,\mathbb E(T^2\mid C)]\le\mathbb E_P w^2$. The last claim
+holds because the pairs are drawn from $P$.
+\end{proof}
+
+The canary advantage $\Delta=\mathbb E_P h$, which existing audits estimate, identifies
+$\Delta^o$ only if $w\equiv1$. In general
+\begin{equation}\label{eq:gap}
+\begin{gathered}
+\Delta-\Delta^o=\mathbb E_P\bigl[(1-w)\,h\bigr],\\
+|\Delta-\Delta^o|\le\mathbb E_P|1-w|=2\,\TV(P,Q),
+\end{gathered}
+\end{equation}
+when $Q\ll P$. Read as a statement about the provider, \eqref{eq:gap} says that a run opening
+a gap $g$ between the two advantages defines the test $\phi=(1+h)/2$, which tells canary pairs
+from users' pairs with advantage $g/2$: special-casing canaries requires recognising them, and
+the gap is at most twice the advantage of the best content-based detector. This detectability
+bound is the natural first answer to the canary-aware provider, but it has two weaknesses. The
+total variation distance can be bounded from data only from below, by exhibiting a detector,
+so the bound never certifies anything about $\Delta^o$; and it leaves the auditor with no
+remedy except making canaries indistinguishable. Proposition~\ref{prop:ident} offers a remedy:
+reweighting the terms removes the bias for every provider, honest or not, and without a
+one-sidedness assumption. The question is what it costs.
+
+\subsection{The cost of certifying organic leakage}
+
+We use the organic certificates of Section~\ref{sec:profiles}.
+
+\begin{theorem}[Cohort size for certifying organic leakage]\label{thm:chi2}
+Let $Q\ll P$ with $c<\infty$ and $w$ known to the auditor, and let $\eps\in(0,1)$, $\alpha\in(0,1)$,
+$V=1+\chi^2(Q\|P)$.
+\begin{enumerate}
+\item[(i)] \emph{Achievability.} With $\lambda=\eps/(V+\eps^2+c\eps)$, the process
+$W_t=\prod_{u\le t}\bigl(1+\lambda(\eps-Y_u)\bigr)$ is nonnegative, and stopping when
+$W_t\ge1/\alpha$ is an $(\eps,\alpha)$ organic certificate. Under every profile with
+$\Delta^o\le0$,
+\[
+\mathbb E[\tau]\;\le\;\frac{2\,(V+\eps^2+c\,\eps)\,\bigl(\log(1/\alpha)+\log2\bigr)}{\eps^2}.
+\]
+\item[(ii)] \emph{Lower bound.} Suppose the provider can realise the profile
+$h^\ast=\eps w/V$, which requires $x:=\eps c/V<1$ (and memorisation at least $h^\ast$
+if memorisation caps the provider's profiles), and take terms in $\{-1,1\}$. Every
+$(\eps,\alpha)$ organic certificate whose information is the revealed contents and terms
+(plus independent randomisation), that stops almost surely with finite mean under the exact-unlearning profile
+$h\equiv0$ satisfies under that profile
+\[
+\mathbb E[\tau]\;\ge\;\frac{2\,V\,(1-x^2)\log(1/\alpha)}{\eps^2}.
+\]
+\end{enumerate}
+Hence, for every pair of laws with bounded weights and over the full class of profiles,
+the expected number of canary pairs needed under exact unlearning to certify organic leakage
+below $\eps$ is $\bigl(1+o(1)\bigr)\,2\,(1+\chi^2(Q\|P))\log(1/\alpha)/\eps^2$ as
+$\alpha\to0$ and $\eps c\to0$: the ratio of the two bounds is at most
+$(1+2x)(1+\log2/\log(1/\alpha))/(1-x^2)$, using $\eps^2\le\eps c$.
+\end{theorem}
+
+\begin{proof}
+(i) Since $|Y_u|\le c$ and $\lambda c<1$, every factor is positive. Under a profile with
+$\Delta^o\ge\eps$, $\mathbb E[1+\lambda(\eps-Y_u)\mid\mathcal F_{u-1}]=1+\lambda(\eps-
+\Delta^o)\le1$ by Proposition~\ref{prop:ident} and independence, so $W$ is a nonnegative
+supermartingale with $W_0=1$ and Ville's inequality gives level $\alpha$. Under
+$\Delta^o=-m\le0$, write $X_u=\lambda(\eps-Y_u)\ge-\lambda c$ and $a=\lambda c<1$. From
+$\log(1+x)\ge x-x^2/(2(1-a))$ for $x\ge-a$ and
+$\mathbb E(\eps-Y_u)^2=\eps^2+2\eps m+\mathbb EY_u^2\le\eps^2+2\eps m+V$,
+\[
+\mathbb E\log(1+X_u)\;\ge\;L(m):=\lambda(\eps+m)-\frac{\lambda^2(V+\eps^2+2\eps m)}{2(1-a)}.
+\]
+$L$ is nondecreasing in $m$, since $L'(m)=\lambda\bigl(1-\lambda\eps/(1-a)\bigr)\ge0$ iff
+$\lambda(c+\eps)\le1$, which holds for our $\lambda$. Hence
+$\mathbb E\log(1+X_u)\ge L(0)=\eps^2/(2(V+\eps^2+c\eps))=:g$, using
+$1-\lambda c=(V+\eps^2)/(V+\eps^2+c\eps)$. Each increment of $\log W$ is at most
+$\log(1+\lambda(\eps+c))\le\log2$, so $\log W_{\tau\wedge n}<\log(1/\alpha)+\log2$ for every $n$.
+The increments are i.i.d.\ and bounded, so Wald's identity at the bounded time $\tau\wedge n$
+gives $g\,\mathbb E[\tau\wedge n]\le\mathbb E\log W_{\tau\wedge n}<\log(1/\alpha)+\log2$;
+let $n\to\infty$ (monotone convergence).
+
+(ii) Let $\mathbb P_0$ and $\mathbb P_1$ be the laws of the revealed sequence under $h\equiv0$
+and $h^\ast$. Then $\mathbb E_Qh^\ast=\eps\mathbb E_P w^2/V=\eps$, so
+$\mathbb P_1(\tau<\infty)\le\alpha$. The contents have law $P$ under both; given $C_i$, the
+term is $\pm1$ with probabilities $\tfrac12$ under $\mathbb P_0$ and
+$\tfrac{1\pm h^\ast(C_i)}2$ under $\mathbb P_1$, all positive as $h^\ast\le x<1$, so the two
+laws are mutually absolutely continuous on every $\mathcal F_t$ and, since
+$\tau<\infty$ $\mathbb P_0$-a.s., $\mathbb P_1(\tau<\infty)=\mathbb E_0[e^{-\Lambda_\tau}]$. With
+$\Lambda_t=\log(d\mathbb P_0/d\mathbb P_1)$ on the first $t$ pairs,
+$\alpha\ge\mathbb P_1(\tau<\infty)=\mathbb E_0[e^{-\Lambda_\tau}]\ge e^{-\mathbb E_0\Lambda_\tau}$
+by Jensen, and Wald's identity gives $\mathbb E_0\Lambda_\tau=\kappa\,\mathbb E_0\tau$ with
+the per-pair divergence
+\[
+\kappa=\mathbb E_P\bigl[-\tfrac12\log(1-h^{\ast2})\bigr]\le
+\frac{\mathbb E_P h^{\ast2}}{2(1-x^2)}=\frac{\eps^2}{2V(1-x^2)},
+\]
+using $-\log(1-u)\le u/(1-u)$ and $\mathbb E_Ph^{\ast2}=\eps^2\mathbb E_Pw^2/V^2$.
+\end{proof}
+
+The least-favourable provider of part (ii) leaves record $c$ un-unlearned in proportion to
+$w(c)$, how much more likely $c$ is to be an organic record than a canary: by Cauchy--Schwarz,
+$h^\ast$ minimises $\mathbb E_Ph^2$, the second-order term of the information the audit
+receives, subject to an organic advantage of $\eps$. The constant $1+\chi^2$ is, to first
+order, the price of the mismatch between canaries and the data they stand for: canaries drawn
+from the users' own distribution ($w\equiv1$) need about $2\log(1/\alpha)/\eps^2$ pairs,
+$2{,}400$ for $\eps=0.05$ and $\alpha=0.05$ by the lower bound and at most about $3{,}100$
+by the certificate of part (i), and every other design needs $1+\chi^2$ times as many. A
+two-sided certificate runs both arms at $\alpha/2$, which changes only $\log(1/\alpha)$ by
+$\log2$. Among candidate canary laws, the cohort-size criterion is therefore the Rényi-2
+divergence $\log\mathbb E_Q[dQ/dP]=\log(1+\chi^2(Q\|P))$: for instance, a design that mixes a
+fraction $f$ of records drawn like users' records with records the users' distribution never
+produces has $1+\chi^2=1/f$ on the covered part and leaves the rest of $Q$ uncovered.
+
+\begin{corollary}[Unweighted audits]\label{cor:unweighted}
+Consider an audit that uses only the terms $T_i$, not the contents, such as a sign-based
+certificate on the canary advantage, and let $Q\ne P$.
+\begin{enumerate}
+\item[(i)] With terms in $\{-1,1\}$ and two-sided leakage allowed, it cannot certify organic
+leakage at all: a profile with $h>0$ where $w>1$ and $h<0$ where $w<1$, scaled so that
+$\mathbb E_Ph=0$, has $\Delta^o>0$ and i.i.d.\ fair-coin terms, the same law as exact
+unlearning.
+\item[(ii)] With one-sided leakage it must certify $\Delta<\Delta_{\min}$, where
+$\Delta_{\min}=\inf\{\mathbb E_Ph:\mathbb E_Qh\ge\eps,\ 0\le h\le1\}\ge\eps/c$ is a
+knapsack value (Proposition~\ref{prop:weighted} with $\mu\equiv1$), and its expected cohort
+size in the corresponding two-point environment is
+$\log(1/\alpha)/\KL(\Bern(\tfrac12)\|\Bern(\tfrac{1+\Delta_{\min}}2))$; with $Q=\delta_a$ and
+$P(a)=1/c$ this is $\approx2c^2\log(1/\alpha)/\eps^2$, against
+$2(1+\chi^2)\log(1/\alpha)/\eps^2=2c\log(1/\alpha)/\eps^2$ for the weighted certificate.
+In general $1+\chi^2=\mathbb E_Qw\le c$, since $\operatorname{ess\,sup}_Qw=\operatorname{ess\,sup}_Pw$
+when $Q\ll P$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) Under such a profile the terms are $\pm1$ with mean $\mathbb E_Ph=0$ and independent across
+pairs, so their law is that of exact unlearning. (ii) $\mathbb E_Qh\le c\,\mathbb E_Ph$ for
+$h\ge0$ gives $\Delta_{\min}\ge\eps/c$. In the two-point environment the profile attaining
+$\Delta_{\min}$ has i.i.d.\ terms with mean $\Delta_{\min}$, and the argument of
+Theorem~\ref{thm:chi2}(ii) applies to the term sequence alone. With $Q=\delta_a$, $P(a)=1/c$,
+the provider leaving $a$ un-unlearned with probability $\eps$ attains $\Delta=\eps/c$,
+and $\mathbb E_Qw=w(a)=c$.
+\end{proof}
+
+\begin{corollary}[Uncovered organic mass]\label{cor:uncovered}
+If the part of $Q$ not covered by $P$ has mass at least $\eps$, no $(\eps,\alpha)$ organic
+certificate issues under exact unlearning with probability more than $\alpha$, at any cohort
+size.
+\end{corollary}
+
+\begin{proof}
+The profile equal to $0$ on the support of $P$ and to $1$ elsewhere has $\Delta^o\ge\eps$
+and induces the same law of revealed pairs as exact unlearning (Proposition~\ref{prop:ident}).
+\end{proof}
+
+\subsection{Unknown and unbounded weights}
+
+The auditor knows $P$, which it samples, but not $Q$. It can estimate $w$ from records it
+holds of the users' kind (for instance contributed by consenting users), with a probabilistic
+classifier between canary records and such records, which is the detector of
+Section~\ref{sec:exp-synthetic} put to the auditor's use. Truncation handles weights that are
+large or infinite.
+
+\begin{proposition}[Plug-in and truncated weights]\label{prop:plugin}
+Let $\hat w\in[0,t]$ be any weight function independent of the audited pairs, and run
+Theorem~\ref{thm:chi2}(i) with $\hat w$ in place of $w$ (and $c=t$, $V=\mathbb E_P\hat w^2$).
+It is a level-$\alpha$ certificate of $\mathbb E_P[\hat w h]<\eps$, and
+\[
+\Delta^o\;\le\;\mathbb E_P[\hat w h]+\mathbb E_P|w\wedge t-\hat w|+\mathbb E_Q\bigl[(1-t/w)_+\bigr],
+\]
+where $w\wedge t=\min(w,t)$ and the last term, the hockey-stick divergence of order $t$,
+includes the mass of $Q$ outside the support of $P$ (on which $w=\infty$).
+\end{proposition}
+
+\begin{proof}
+The terms $\hat w(C_i)T_i$ lie in $[-t,t]$ and have mean $\mathbb E_P[\hat wh]$, so the proof
+of Theorem~\ref{thm:chi2}(i) applies verbatim. For the inequality, on the part of $Q$ covered
+by $P$, $\mathbb E_P[wh]=\mathbb E_P[(w\wedge t)h]+\mathbb E_P[(w-t)_+h]$ and
+$\mathbb E_P[(w-t)_+h]=\mathbb E_Q[(1-t/w)_+h]$; the uncovered part of $Q$ has $w=\infty$ and
+$(1-t/w)_+=1$. Hence $\Delta^o-\mathbb E_P[\hat wh]=\mathbb E_P[(w\wedge t-\hat w)h]+
+\mathbb E_Q[(1-t/w)_+h]$, and both terms are bounded using $|h|\le1$.
+\end{proof}
+
+The truncation level trades variance ($V\le t$) against the hockey-stick term. The $L_1$ term
+cannot be estimated from samples without further assumptions, and it absorbs any difference
+between the records used to fit $\hat w$ (for instance from consenting users) and the records
+users actually delete; the proposition is a statement about that error, not an estimate of
+it. Designs whose canaries cover little of the users' distribution (random strings, traps,
+template facts) leave the hockey-stick term close to one, and by
+Corollary~\ref{cor:uncovered} no cohort size then certifies organic leakage below that mass;
+designs
+drawn from users' records have $w\equiv1$, no slack and the smallest cohort size. Between
+the two, a design can be scored by its estimated $1+\chi^2$ and hockey-stick mass before any
+model is trained.
+
+\subsection{What a provider can hide from an unweighted audit}
+
+Against an unweighted audit, how much can a canary-aware provider hide? Consider leakage that
+is \emph{record-determined and one-sided}: the provider leaves a fraction $s(r)\in[0,1]$ of a
+record's memorisation $\mu(r)\in[0,1]$ in place, and the expected term of a pair is the average,
+over the coin, of $\mu s$ at the trained twin. This holds for a provider that either unlearns a
+record or skips it, and for its randomised versions; overshooting pipelines such as gradient
+ascent violate it, and \eqref{eq:gap} covers them. By label symmetry
+$\Delta=\mathbb E_{P_1}[\mu s]$ and $\Delta^o=\mathbb E_{Q_1}[\mu s]$, where $P_1$ and $Q_1$ are
+the laws of a single canary record and a single user record.
+
+\begin{proposition}[Memorisation-weighted evasion]\label{prop:weighted}
+The largest organic advantage compatible with $\Delta\le\eps$ is the Neyman--Pearson power
+of the measure $\mu Q_1$ against $\mu P_1$ at size $\eps$; it is at most
+$\min\{\mathbb E_{Q_1}\mu,\ c_1\eps,\ \eps+\mathbb E_{Q_1}[\mu(1-dP_1/dQ_1)_+]\}$ with
+$c_1=\operatorname{ess\,sup}_{\{\mu>0\}}dQ_1/dP_1$, and it is attained by a threshold rule on
+$dQ_1/dP_1$.
+\end{proposition}
+
+\begin{proof}
+The problem is linear in $s\in[0,1]$ with weights $\mu Q_1$ and $\mu P_1$, so the
+Neyman--Pearson lemma for finite measures \citep{neyman1933efficient} applies; the three
+bounds follow from $s\le1$, from $dQ_1/dP_1\le c_1$ on $\{\mu>0\}$, and from
+$\mathbb E_{Q_1}[\mu s]-\mathbb E_{P_1}[\mu s]\le\mathbb E_{Q_1}[\mu s(1-dP_1/dQ_1)_+]$.
+\end{proof}
+
+Every canary detector is therefore a provider strategy: unlearn what the detector flags and skip
+the rest. With a detector of advantage one, as for the random secrets and traps of
+Section~\ref{sec:experiments}, and records memorised as strongly as canaries, the hideable
+organic advantage is the users' full memorisation $\mathbb E_{Q_1}\mu$. The distribution shift
+matters only where records are memorised, which is why a real selective provider hides less than
+the idealised value $\min\{1,\eps+\TV\}$ obtained with $\mu\equiv1$. Theorem~\ref{thm:chi2} says
+how an auditor that knows its own design removes the opportunity altogether, and at what price.

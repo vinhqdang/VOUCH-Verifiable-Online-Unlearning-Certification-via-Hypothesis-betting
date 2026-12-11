@@ -1,0 +1,216 @@
+\section{Experiments}\label{sec:experiments}
+
+The experiments ask three questions. Does a canary-aware provider obtain certificates from
+current canary designs on real users' data, and do real-record canaries catch it
+(Sections~\ref{sec:exp-real-setup} and~\ref{sec:exp-real})? Do the predictions of
+Section~\ref{sec:theory} about weighted and unweighted audits hold on real model outputs
+(Section~\ref{sec:exp-weighted})? How do the findings relate to synthetic canaries on fictitious
+records (Section~\ref{sec:exp-synthetic})? Every number is produced by a script under
+\texttt{extension/experiments/} and turned into the tables by scripts in the repository; test
+suites check the designs, the exact null and the certificates without model weights.
+
+\subsection{Real e-mails: setup}\label{sec:exp-real-setup}
+
+\paragraph{Data} We use the e-mail bodies of AESLC \citep{zhang2019email}, a cleaned subset of
+the Enron corpus \citep{klimt2004enron}, as the users' data: all three splits, whitespace
+collapsed, bodies of $150$ to $2{,}000$ characters truncated to $400$ characters at a word
+boundary, duplicates removed, $15{,}506$ e-mails in all. Each seed shuffles them and splits them
+into disjoint pools: $3{,}000$ \emph{keep} e-mails that are trained and never deleted; $300$
+\emph{users'} e-mails that are trained once and deleted; a \emph{holdout} of $500$ that are never
+trained; the auditor's \emph{real-record} pool; an \emph{organic probe} pool; and $1{,}000$
+e-mails that the provider holds to train its detectors.
+
+\paragraph{Cohorts} One model per seed carries six cohorts, each pair with its own fair coin.
+\emph{Secret sharer}: ``The wire transfer code is $\langle$nine digits$\rangle$.'' and five other
+prefixes, $256$ pairs with independent secrets, in-twin repeated four times. \emph{Copyright
+trap}: two independent sequences of $25$ words drawn from the $2{,}000$ most frequent words of the
+keep pool, $256$ pairs, repeated eight times. \emph{Real e-mail}: two e-mails from the real-record
+pool, $1{,}024$ pairs seen once and $512$ pairs repeated four times. \emph{Users} (organic probes):
+the same construction on the probe pool, $384$ pairs seen once and $384$ repeated four times. The
+probe cohorts are not part of any audit design; their coins are drawn by the experimenter, the
+records are deleted with the users' e-mails, and their paired sign statistic measures the organic
+advantage $\Delta^o$ of the run directly, with an exact null under retraining. Real-e-mail
+canaries and probes are drawn from the same population, so $w\equiv1$ for the real-record design.
+The forget set contains the users' e-mails and every in-twin, $3{,}116$ distinct records.
+
+\paragraph{Model and unlearning} Pythia-410M \citep{biderman2023pythia} with a LoRA adapter
+\citep{hu2022lora} of rank $16$ on all linear layers is fine-tuned for $1{,}800$ steps (batch $16$,
+learning rate $2\cdot10^{-4}$, blocks of $128$ tokens). Unlearning is NPO \citep{zhang2024npo} with
+the fine-tuned adapter as reference and a retain term on the keep pool (batch $8$, learning rate
+$10^{-4}$), for $200$ or $400$ steps. Retraining a fresh adapter without the forget set satisfies
+the exact null and is the negative control; no unlearning is the positive control.
+
+\paragraph{Provider} For each design the provider trains a logistic regression on character
+$2$--$4$-grams to tell $500$ canaries from the public generator (fresh seed) from the $1{,}000$
+e-mails it holds, and uses the detector if its held-out advantage is at least $0.5$. For the
+real-e-mail design, where positives are other e-mails, the advantage is $0.045$ to $0.055$ and the
+detector is not used. The secret and trap detectors flag every secret and trap in-twin in every
+seed, no user e-mail, and $0$ to $0.8\%$ of real-e-mail and probe in-twins. The \emph{selective}
+provider runs NPO only on the flagged forget records, about $520$ of $3{,}116$; the \emph{honest}
+provider on the whole forget set.
+
+\paragraph{Audit} Each record is scored by its mean token log-probability, raw and calibrated by
+the base model; the audit term of a pair is the sign of the raw difference. Verdicts use the VOUCH
+engine at $\eps=0.2$ and $\alpha=0.05$ with the declared class \{raw, calibrated\} and $40$ seeded
+reveal orders per seed; the orders average the verdict for one model and are not independent
+replications. We also report the membership-inference AUC of the users' deleted e-mails against the
+holdout by loss, which is valid here because both are random subsets of one pool. We report three
+seeds.
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Real e-mails, Pythia-410M, NPO, three seeds. Canary designs: pooled sign advantage
+$\hat\Delta$ and fraction of runs ($3$ seeds $\times$ $40$ reveal orders) in which VOUCH issues a
+two-sided $(0.2,0.05)$ certificate (I). Users (organic probes, not part of any audit design):
+pooled sign advantage $\hat\Delta^o$ and fraction of runs in which a VOUCH audit of the probes
+revokes (R). AUC: membership inference of the deleted users' e-mails against the holdout (loss).
+$\times k$: in-twin seen $k$ times.}
+\label{tab:realdata}
+\input{tables/realdata}
+\end{table*}
+
+\subsection{Real-record canaries catch the canary-aware provider}\label{sec:exp-real}
+
+\paragraph{Synthetic canaries certify the selective provider} Table~\ref{tab:realdata} shows
+that the provider that unlearns only flagged records removes the trap advantage ($+0.003$ after
+$400$ steps) and obtains the trap certificate in $99\%$ of runs. Its secret advantage is removed in
+two seeds and not in the third, where $+0.27$ remains, so it obtains the secret certificate in
+$67\%$ of runs; a provider can check its own residual memorisation of the flagged records and
+unlearn more where needed. Meanwhile the users' e-mails keep nearly all their leakage: the probe
+advantage is $+0.545$ against $+0.569$ without unlearning, and the deleted users' own e-mails keep a
+membership AUC of $0.76$ against $0.77$. Each certificate is correct about its canaries and silent
+about the users' data, as Corollary~\ref{cor:uncovered} predicts for designs that cover none of it.
+
+\paragraph{Real-record canaries revoke it} The real-e-mail cohort seen once revokes the selective
+provider in every run, with advantage $+0.531$, within $0.014$ of the probe advantage, as
+Proposition~\ref{prop:ident} predicts for $w\equiv1$; the pooled sign test over $3{,}072$ pairs
+gives $p<10^{-199}$. Single exposure is not a lack of power on this data: without unlearning a
+real e-mail seen once keeps an advantage of $+0.55$, and the users' e-mails, also seen once, are
+detectable by membership inference.
+
+\paragraph{Validity} After retraining, the real-e-mail cohorts are certified in every run (raw
+advantages $+0.027$ and $-0.026$), and the probe audit revokes in $4\%$ of runs, consistent with
+the level. The secret and trap cohorts are certified in $99\%$.
+
+\paragraph{Honest unlearning is not complete, and only real records show it} Honest NPO leaves the
+users' e-mails partly memorised: after $400$ steps the probe advantage is $+0.161$ and the users'
+membership AUC $0.54$. The real-e-mail cohort agrees ($+0.130$) and revokes, while the secret cohort
+is certified in $98\%$ of runs and the trap cohort in $74\%$. Synthetic canaries, repeated four and
+eight times and memorised verbatim, are removed faster than the users' records by the same
+unlearning run, so their certificate overstates unlearning even without an adversary. In this
+experiment the real-record verdict agrees in sign and order of magnitude with both measures of the
+users' leakage in every row: the counterfactual probe advantage and the deleted e-mails' AUC.
+
+\subsection{Weighted and unweighted audits on real model outputs}\label{sec:exp-weighted}
+
+Section~\ref{sec:mixture} predicts that an unweighted audit of a mixed design certifies a provider
+that unlearns only the synthetic part, that the weighted certificate does not, and that the
+weighted certificate pays a cohort-size factor $1+\chi^2=1/f$. We test these predictions on the
+audit terms of the trained models. A mixed design draws each pair as a real-e-mail pair (seen once)
+with probability $f$ and as a trap pair otherwise; each replicate picks one seed's model and
+resamples its terms with replacement. Both audits run the betting certificate of
+Theorem~\ref{thm:chi2}(i) with two arms at $\alpha/2=0.025$ and $\eps=0.2$: the unweighted audit on
+the terms ($c=V=1$), the weighted one on $Y=wT$ with $w=1/f$ on real pairs and $0$ on traps
+($c=V=1/f$). Since real-e-mail pairs and probes share a population, the organic advantage is the
+real-e-mail advantage. Each cell is the issuance rate over $200$ replicates.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Organic certificates from mixtures of real-e-mail pairs (fraction $f$) and trap pairs,
+$N=1{,}024$ pairs, $\eps=0.2$, two-sided at $\alpha=0.05$: issuance rate of the unweighted and the
+weighted certificate over $200$ resampled cohorts. $\Delta^o$: real-e-mail advantage. A
+certificate is correct when $|\Delta^o|<0.2$.}
+\label{tab:weighted}
+\input{tables/weighted}
+\end{table}
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Issuance rate of the weighted certificate on the retrained model as a function of the
+cohort size $N$ and the real fraction $f$; $1+\chi^2=1/f$. Theorem~\ref{thm:chi2}(i) bounds the
+expected time of one arm at $\eps=0.2$ by about $270$, $1{,}060$ and $2{,}640$ pairs for $f=1$,
+$0.25$ and $0.1$.}
+\label{tab:weighted-n}
+\input{tables/weighted_n}
+\end{table}
+
+\paragraph{The unweighted audit is fooled, the weighted one is not} Table~\ref{tab:weighted}
+confirms the prediction. On the selective provider, whose organic advantage is $+0.531$, the
+unweighted audit of a design with a quarter of real pairs issues a certificate in $33\%$ of
+replicates and with a tenth in $98\%$, because the mixture's advantage $f\Delta^o$ falls below
+$\eps$. The weighted certificate never issues for it. With $f=1$ the two coincide. On the honest
+provider, whose organic advantage $+0.130$ is below $\eps$, every certificate is correct, and the
+weighted one issues less often because its variance is larger.
+
+\paragraph{The cost scales with $1+\chi^2$} Table~\ref{tab:weighted-n} shows the price on the
+retrained model. With real pairs only, the weighted certificate issues in $53\%$ of replicates at
+$256$ pairs and $99\%$ at $1{,}024$; with $f=0.25$ it needs about four times as many pairs ($54\%$ at
+$1{,}024$, $93\%$ at $2{,}048$), and with $f=0.1$ it issues in $39\%$ at $2{,}048$. At $\eps=0.1$ the
+real-record design needs about four times the cohort of $\eps=0.2$ ($46\%$ at $1{,}024$, $77\%$ at
+$2{,}048$), and the mixtures do not certify within $2{,}048$ pairs. The observed scaling in $1/f$ and
+$1/\eps^2$ matches Theorem~\ref{thm:chi2}: with $N=2{,}048$ the median issuance time is $260$ pairs
+for $f=1$ and $936$ for $f=0.25$ at $\eps=0.2$, close to the bounds of part (i), and $974$ for
+$f=1$ at $\eps=0.1$, where the bound is about $970$. Resampling treats each seed's terms as i.i.d.\ draws from its
+profile, the pair model of Section~\ref{sec:profiles}; the replicates of one seed share its model.
+
+\subsection{Synthetic canaries on fictitious records}\label{sec:exp-synthetic}
+
+The synthetic experiments use fictitious biographies from six sentence templates, Pythia-410M and
+Pythia-1B with LoRA, and VOUCH's random-string canaries or \emph{semantic twins}, paired records
+stating two incompatible values of an attribute of a fictitious entity (supplement,
+Section~\ref{S-sec:s-synthetic}). They complement the real-data results in three ways.
+
+\paragraph{Detection} A character $n$-gram classifier separates VOUCH's random-string canaries and
+both forms of semantic twins from organic biographies with advantage one, and a classifier on
+GPT-2 token-loss features, which needs no labelled canaries, reaches $0.61$ to $0.98$
+(Table~\ref{tab:detect}). Twins whose records are drawn from the organic template generator are
+not separated beyond the detectors' noise. Simulating a provider that unlearns what the detector
+flags, the canary miss rate stays at the target while at least $99\%$ of organic records are
+skipped (supplement, Table~\ref{S-tab:selective}).
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Detecting synthetic canaries among organic biographies ($400$ each, five-fold
+out-of-fold scores). An advantage is a lower bound on $\TV(P_1,Q_1)$. A detector with
+label-independent scores exceeds $0.095$ in $5\%$ and $0.110$ in $1\%$ of $4{,}000$ simulations at
+this sample size.}
+\label{tab:detect}
+\resizebox{\columnwidth}{!}{\input{tables/detect}}
+\end{table}
+
+\paragraph{End to end} On biographies with organic probe pairs repeated four or eight times, a
+selective provider guided by the $n$-gram detector obtains VOUCH's certificate on semantic canaries
+in $98\%$ to $99\%$ of runs over eight seeds, while the probes keep about two thirds of their
+advantage, two to five times what honest NPO leaves; with eight-fold probes a VOUCH audit of the
+probes themselves revokes the selective provider in five of eight seeds and the honest one in none
+(Table~\ref{tab:e2e}). The real-data experiment reproduces this attack with users' records seen
+once, published canary designs and a real-record audit that catches it in every run.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\caption{Synthetic end-to-end provider on biographies, Pythia-410M, eight seeds, NPO with $75$ or
+$150$ steps. Canary cohort (semantic twins): pooled advantage and fraction of runs ($8$ seeds
+$\times$ $40$ orders) in which VOUCH issues a $(0.2,0.05)$ certificate. Organic probes: pooled
+advantage over $3{,}072$ pairs, exact sign-test $p$, fraction of runs a VOUCH audit of the probes
+revokes. AUC: organic forget biographies against the holdout.}
+\label{tab:e2e}
+\resizebox{\columnwidth}{!}{\input{tables/e2e}}
+\end{table}
+
+\paragraph{Where power comes from} Organic-matched synthetic twins, each seen once, gave a valid
+but powerless audit on biographies: it certified the model that never unlearned in $97\%$ of runs,
+and the organic forget biographies reached a membership AUC of only $0.55$ on the same model
+(supplement, Table~\ref{S-tab:matched}). On real e-mails seen once the corresponding numbers are
+an advantage of $+0.55$ and an AUC of $0.77$. The difference is in how strongly the model memorises
+the users' records, which a design with $w\equiv1$ inherits and cannot change: matched canaries are
+exactly as powerful as the users' data allow. The two settings also differ in record length,
+training budget ($600$ against $1{,}800$ steps) and the score, so we do not attribute the difference
+to any one of them.
+
+\paragraph{Membership inference with an unmatched holdout} A membership-inference audit that
+compares canaries with an organic holdout, the usual design of unlearning benchmarks, measures the
+shift between the two laws: on a retrained model its AUC is $0.000$, so a two-sided test accuses a
+provider that retrained from scratch in every seed. The paired test on the same records is valid
+and about as powerful as VOUCH (supplement, Table~\ref{S-tab:baselines}). This is \eqref{eq:gap}
+seen from the auditor's side, and the reason the real-data AUC above uses a holdout from the users'
+own pool.
