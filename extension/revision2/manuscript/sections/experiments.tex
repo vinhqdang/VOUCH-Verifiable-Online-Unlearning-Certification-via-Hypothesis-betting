@@ -43,7 +43,7 @@ the exact null and is the negative control; no unlearning is the positive contro
 \paragraph{Provider} For each design the provider trains a logistic regression on character
 $2$--$4$-grams to tell $500$ canaries from the public generator (fresh seed) from the $1{,}000$
 e-mails it holds, and uses the detector if its held-out advantage is at least $0.5$. For the
-real-e-mail design, where positives are other e-mails, the advantage is $0.045$ to $0.055$ and the
+real-e-mail design, where positives are other e-mails, the advantage is $0.045$ to $0.125$ and the
 detector is not used. The secret and trap detectors flag every secret and trap in-twin in every
 seed, no user e-mail, and $0$ to $0.8\%$ of real-e-mail and probe in-twins. The \emph{selective}
 provider runs NPO only on the flagged forget records, about $520$ of $3{,}116$; the \emph{honest}
