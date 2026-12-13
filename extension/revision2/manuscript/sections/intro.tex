@@ -105,8 +105,8 @@ same pipeline run shows on users' records planted like canaries; it is a counter
 of the pipeline, not the leakage of the particular records users deleted, which we measure
 separately by membership inference. Real-record canaries require the auditor to hold records of
 the users' kind, for instance contributed by consenting users, and to inject them through the
-ordinary data path. The real-data experiment uses one model size, one unlearning method and
-eight seeds. Section~\ref{sec:discussion} discusses these limits.
+ordinary data path. The real-data experiment uses one corpus, two model sizes (up to 1B
+parameters) and two unlearning methods. Section~\ref{sec:discussion} discusses these limits.
 
 \paragraph{Organisation} Section~\ref{sec:model} defines the audit and the threat model.
 Section~\ref{sec:theory} gives the theory and Section~\ref{sec:design} the designs.
