@@ -462,8 +462,7 @@ certificates and the users' leakage is wider. Under honest gradient ascent ($400
 advantage is $+0.124$ and the real-e-mail cohort agrees ($+0.115$), revoking in $93\%$ of runs;
 the secret and trap cohorts show $+0.012$ and $+0.041$ and are certified in $98\%$ and $97\%$.
 
-\paragraph{Pythia-1B} Table~\ref{tab:realdata-1b} uses Pythia-1B with NPO, three seeds; the
-retrained model has two seeds. The larger model memorises the users' e-mails slightly more
+\paragraph{Pythia-1B} Table~\ref{tab:realdata-1b} uses Pythia-1B with NPO, three seeds. The larger model memorises the users' e-mails slightly more
 (probe advantage $+0.601$ and AUC $0.78$ without unlearning, against $+0.555$ and $0.77$). The
 selective provider leaves the users' data essentially untouched (probe $+0.602$, AUC $0.78$ after
 $400$ steps) and removes the trap advantage ($+0.073$, certified in $96\%$ of runs), but not the
@@ -472,8 +471,9 @@ not suffice for the secret canaries, and the provider would have to unlearn more
 cohort revokes in every run, with advantage $+0.581$, within $0.021$ of the probe. Under honest
 NPO the probe advantage after $400$ steps is $+0.161$; the real-e-mail cohort ($+0.128$) revokes
 in every run, while the trap certificate issues in $88\%$ of runs. After retraining every cohort
-is certified in at least $97\%$ of runs, and no pooled advantage differs significantly from zero
-(probe $+0.052$ at one repetition, $p=0.16$).
+is certified in at least $97\%$ of runs. The only pooled advantage with $p<0.05$ is the users'
+probe at one repetition ($+0.069$, $p=0.02$, not significant after a Bonferroni correction over
+the six cohorts), and its alarm fires in $3\%$ of runs.
 
 Across the three configurations the real-record cohort agrees with the counterfactual probe to
 within $0.04$ in every row with unlearning, and the synthetic cohorts can be certified while the users' records
@@ -489,7 +489,7 @@ Table~\ref{M-tab:realdata}.}
 
 \begin{table*}[t]
 \centering\footnotesize
-\caption{Real e-mails, Pythia-1B, NPO, three seeds (retraining: two seeds); columns as in
+\caption{Real e-mails, Pythia-1B, NPO, three seeds; columns as in
 Table~\ref{M-tab:realdata}.}
 \label{tab:realdata-1b}
 \resizebox{\textwidth}{!}{\input{tables/realdata_1b}}
