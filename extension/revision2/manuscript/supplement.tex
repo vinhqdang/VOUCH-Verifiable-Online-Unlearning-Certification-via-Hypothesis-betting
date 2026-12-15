@@ -449,6 +449,18 @@ We repeat the real-e-mail experiment of Section~\ref{M-sec:exp-real} with a seco
 method and a larger model, keeping the corpus, the designs, the cohort sizes and the verifier at
 $(\eps,\alpha)=(0.2,0.05)$ unchanged.
 
+\paragraph{Verdict rates of the main run} Table~\ref{tab:realdata-rates} completes
+Table~\ref{M-tab:realdata} with the alarm rates of the four canary cohorts and the issuance rates
+of the users' probes.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Real e-mails, Pythia-410M, NPO, eight seeds: fraction of runs revoked (R) for the canary
+cohorts and issued (I) for the users' probe cohorts, at $(\eps,\alpha)=(0.2,0.05)$.}
+\label{tab:realdata-rates}
+\input{tables/realdata_rates}
+\end{table}
+
 \paragraph{Gradient ascent} Table~\ref{tab:realdata-ga} replaces NPO by gradient ascent on
 Pythia-410M, four seeds, with the same step budgets and the same selection rules; the retrained
 model is the one of Table~\ref{M-tab:realdata}, since retraining does not depend on the unlearning
@@ -476,7 +488,7 @@ probe at one repetition ($+0.069$, $p=0.02$, not significant after a Bonferroni 
 the six cohorts), and its alarm fires in $3\%$ of runs.
 
 Across the three configurations the real-record cohort agrees with the counterfactual probe to
-within $0.04$ in every row with unlearning, and the synthetic cohorts can be certified while the users' records
+within $0.04$ in every row with unlearning at one repetition, and the synthetic cohorts can be certified while the users' records
 remain memorised.
 
 \begin{table*}[t]

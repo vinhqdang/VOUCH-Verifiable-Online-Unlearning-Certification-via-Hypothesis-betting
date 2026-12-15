@@ -37,7 +37,9 @@ predictions for a given one.
 
 \paragraph{Scope of the evaluation} The main real-data experiment uses Pythia-410M, NPO, one e-mail
 corpus and eight seeds; Section~\ref{S-sec:s-realdata} repeats it with gradient ascent (four
-seeds) and with Pythia-1B (three seeds), with the same conclusions; the end-to-end synthetic experiment adds eight seeds on biographies. The
+seeds) and with Pythia-1B (three seeds): the trap cohort again passes the selective provider and the
+real-record cohort again revokes it, while on Pythia-1B the selective provider does not remove
+the secret canaries; the end-to-end synthetic experiment adds eight seeds on biographies. The
 provider's detectors are character $n$-gram classifiers, which suffice for the designs tested; a
 real-record design has no detector to exploit by construction, but a provider with side information
 about the auditor's pool, for example its contributors' identities, would have one. The weighted
@@ -61,6 +63,7 @@ ignore the weights cannot certify tolerances below the canaries' distance from t
 over-forgetting is allowed, and
 canaries that miss the users' distribution, such as random secrets and trap sequences, cannot certify
 it at any cohort size. Canaries made of users' own records remove the mismatch. On real e-mails they
-caught a provider that passed paired audits on secret-sharer and copyright-trap canaries, agreed with the leakage of
+caught a provider that passed paired audits on copyright-trap canaries in every configuration
+and on secret-sharer canaries in most seeds of the smaller model, agreed with the leakage of
 the users' deleted e-mails, and exposed residual leakage after honest unlearning that the synthetic
 canaries understated.

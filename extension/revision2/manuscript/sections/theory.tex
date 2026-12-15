@@ -134,7 +134,8 @@ mixes a fraction $f$ of records drawn like users' records with records the users
 never produces has $1+\chi^2=1/f$ on the covered part.
 
 \paragraph{Record-level providers} The threat model of Section~\ref{sec:threat} lets the provider
-act on the trained twin only. Suppose that the expected term depends on the in-twin alone,
+act on the trained twin only. Suppose, as an assumption on the provider and the score, that the
+expected term depends on the in-twin alone,
 $\mathbb E[T_i\mid C_i,b_i]=g(c_i^{b_i})$ for a record-level profile $g:\mathcal R\to[-1,1]$, as
 for a provider that decides record by record how much to unlearn and a score whose ghost value
 does not depend on the in-twin's treatment. Then $h(c^0,c^1)=\frac12(g(c^0)+g(c^1))$ and
@@ -161,7 +162,13 @@ record-level weighting is then quadratically cheaper than pair-level weighting, 
 relevant cost against the provider of Section~\ref{sec:threat}. A pair-level profile such as
 $h^\ast$ is realisable when the ghost twin is determined by the in-twin, as for twins that differ
 in one generated slot, or when the provider observes the pair. For the real-record design
-$w_1\equiv1$ and both versions coincide.
+$w_1\equiv1$ and both versions coincide. The record-level model is a restriction on the score, not
+only on the provider: for the raw paired sign $T=\operatorname{sign}(s(c^{\mathrm{in}})-s(c^{\mathrm{gh}}))$
+the conditional mean given the coin also depends on the ghost, even under retraining, so that
+$\mathbb E[w_1(c^{\mathrm{in}})T]$ need not vanish when $w_1\not\equiv1$. It holds for terms that
+compare the in-twin with a reference independent of the pair, and trivially when $w_1\equiv1$;
+for the paired sign with $w_1\not\equiv1$ the pair-level weights of Theorem~\ref{thm:chi2} are
+the valid choice.
 
 \begin{corollary}[Unweighted audits]\label{cor:unweighted}
 Consider an audit that uses only the terms $T_i$, not the contents, such as a sign-based

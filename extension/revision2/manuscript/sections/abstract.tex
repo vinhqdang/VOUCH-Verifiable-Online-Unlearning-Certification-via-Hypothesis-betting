@@ -6,13 +6,15 @@ between the users' law and the canary law identifies the users' leakage for ever
 betting certificate on these terms is valid at every stopping time and needs, to first
 order, $2(1+\chi^2)\log(1/\alpha)/\eps^2$ canary pairs, where $\chi^2$ is the chi-square divergence
 of the users' law from the canary law. A matching lower bound makes this cost unavoidable for
-sign-based audits; against providers that act on the trained record alone the factor is the
-record-level divergence, the square root of the pair-level one for independent twins. Audits
+sign-based audits; against providers that act on the trained record alone, and for scores whose
+expectation depends on that record only, the factor is the record-level divergence, the square
+root of the pair-level one for independent twins. Audits
 that ignore the contents cannot certify tolerances below the canaries' distance from the users'
 data, and no audit can certify leakage below the users' mass that the canaries miss, nearly all
 of it for random secrets and traps. Canaries made of users' own records have $\chi^2=0$.
 On Enron e-mails with Pythia-410M, a provider that unlearns only what an $n$-gram detector flags
 passes a paired audit on secret-sharer and copyright-trap canaries in most runs, while pairs of
 real e-mails seen once revoke it in every run and track the leakage of
-the users' deleted e-mails; gradient ascent and Pythia-1B show the same contrast. Resampled mixed designs reproduce the predicted failure of unweighted audits and the cost of
+the users' deleted e-mails; gradient ascent and Pythia-1B show the same contrast for the trap canaries, while
+on Pythia-1B the secret canaries are not removed. Resampled mixed designs reproduce the predicted failure of unweighted audits and the cost of
 weighting.

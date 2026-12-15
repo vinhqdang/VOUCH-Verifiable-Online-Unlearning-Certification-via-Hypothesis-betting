@@ -56,8 +56,9 @@ $0.05$ at $\alpha=0.05$.
 contents, such as paired sign audits on secret-sharer, trap or VOUCH canaries, cannot certify a
 tolerance below a threshold $\eps^\ast\le2\TV(P,Q)$ at any cohort size when the provider may
 over-forget some records while keeping others: below it a provider exists whose terms are
-distributed exactly as under exact unlearning. Under one-sided leakage they pay $\bar w^2$ where
-the weighted certificate pays $1+\chi^2\le\bar w$ (Corollary~\ref{cor:unweighted}). If the canaries
+distributed exactly as under exact unlearning. Even when leakage is known to be one-sided, they pay up to $\bar w^2$ in the worst case,
+where the weighted certificate pays $1+\chi^2\le\bar w$ without that assumption
+(Corollary~\ref{cor:unweighted}). If the canaries
 cover only part of the users' distribution, no audit certifies leakage below the uncovered mass
 against a provider that keeps the uncovered records memorised (Corollary~\ref{cor:uncovered});
 random secrets and trap sequences cover essentially none of it. Estimated and truncated weights
