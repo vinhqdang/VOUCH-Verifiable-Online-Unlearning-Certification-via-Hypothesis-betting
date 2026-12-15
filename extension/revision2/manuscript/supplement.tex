@@ -446,7 +446,7 @@ biographies against the organic holdout (loss score).}
 \section{Further real-data runs}\label{sec:s-realdata}
 
 We repeat the real-e-mail experiment of Section~\ref{M-sec:exp-real} with a second unlearning
-method and a larger model, keeping the corpus, the designs, the cohort sizes and the verifier at
+method, a larger model and a second corpus, keeping the corpus, the designs, the cohort sizes and the verifier at
 $(\eps,\alpha)=(0.2,0.05)$ unchanged.
 
 \paragraph{Verdict rates of the main run} Table~\ref{tab:realdata-rates} completes
@@ -487,7 +487,23 @@ is certified in at least $97\%$ of runs. The only pooled advantage with $p<0.05$
 probe at one repetition ($+0.069$, $p=0.02$, not significant after a Bonferroni correction over
 the six cohorts), and its alarm fires in $3\%$ of runs.
 
-Across the three configurations the real-record cohort agrees with the counterfactual probe to
+\paragraph{Amazon reviews} Table~\ref{tab:realdata-amazon} replaces the e-mails by product
+reviews from the Health and Personal Care category of the Amazon Reviews 2023 collection, keeping
+only reviews written in 2021 or later. These postdate the training data of Pythia, so no record
+of this corpus can have been seen in pre-training, which removes the pre-exposure caveat of
+Section~\ref{M-sec:discussion}. Records are cleaned and deduplicated as for the e-mails; the
+model is Pythia-410M with NPO, five seeds. Without unlearning the users' probe advantage is
+$+0.609$ (AUC $0.80$). The selective provider removes both synthetic advantages after $400$ steps
+($+0.064$ secret, $+0.006$ trap; certified in $94\%$ and $99\%$ of runs) and leaves the users'
+reviews memorised (probe $+0.571$, AUC $0.79$). The real-review cohort ($\times1$, advantage
+$+0.595$) revokes the certificate in every run. Under honest NPO the probe advantage after $400$
+steps is $+0.100$ and the real-review cohort agrees ($+0.118$, revoked in $99\%$ of runs), while the
+secret and trap cohorts are certified in $90\%$ and $97\%$. After retraining every cohort is
+certified in at least $95\%$ of runs; the two pooled advantages with $p<0.05$ (trap $+0.058$ and
+users $\times4$ $-0.047$, both $p\approx0.04$) are not significant after a Bonferroni correction
+over the six cohorts.
+
+Across the four configurations the real-record cohort agrees with the counterfactual probe to
 within $0.04$ in every row with unlearning at one repetition, and the synthetic cohorts can be certified while the users' records
 remain memorised.
 
@@ -505,6 +521,14 @@ Table~\ref{M-tab:realdata}.}
 Table~\ref{M-tab:realdata}.}
 \label{tab:realdata-1b}
 \resizebox{\textwidth}{!}{\input{tables/realdata_1b}}
+\end{table*}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Amazon reviews (Health and Personal Care, 2021 or later), Pythia-410M, NPO, five
+seeds; columns as in Table~\ref{M-tab:realdata}, with reviews in place of e-mails.}
+\label{tab:realdata-amazon}
+\resizebox{\textwidth}{!}{\input{tables/realdata_amazon}}
 \end{table*}
 
 \bibliographystyle{IEEEtranN}
