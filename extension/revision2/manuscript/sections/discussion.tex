@@ -42,7 +42,13 @@ provider's detectors are character $n$-gram classifiers, which suffice for the d
 real-record design has no detector to exploit by construction, but a provider with side information
 about the auditor's pool, for example its contributors' identities, would have one. The weighted
 experiment resamples measured terms rather than training models on mixed designs. Models beyond 1B parameters
-and other corpora remain untested.
+and other corpora remain untested. The power of real-record canaries depends on how strongly the
+model memorises records seen once. Pythia saw Enron e-mails in pre-training, which may enlarge the
+organic advantage we measure; on a corpus absent from pre-training the advantage of once-seen
+records may be smaller. Validity does not depend on this, since the null is exact whatever the
+exposure, but a smaller organic advantage gives fewer alarms and makes an honest provider easier
+to certify. Already here the real-e-mail cohort issues no certificate for honest NPO at
+$\eps=0.2$ with $1{,}024$ pairs, because its advantage is too close to $\eps$.
 
 \section{Conclusion}\label{sec:conclusion}
 
