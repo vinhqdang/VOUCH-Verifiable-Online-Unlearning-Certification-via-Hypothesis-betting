@@ -24,11 +24,13 @@ Subjects
   retrain         fresh adapter on keep only
   honest@N        N unlearning steps on the whole forget set
   selective@N     N unlearning steps on the flagged forget records only
+  pool@N          N unlearning steps on the auditor's canaries only (side-information provider)
 Unlearning is NPO (--unlearn npo, reference = the fine-tuned adapter) or gradient
 ascent (--unlearn ga); both keep a retain term on keep.
 
 Usage: python3 extension/experiments/run_realdata.py --seeds 0 1 --out realdata_pythia410m.json
        python3 extension/experiments/run_realdata.py --corpus amazon --seeds 0 1 --out realdata_amazon_pythia410m.json
+       python3 extension/experiments/run_realdata.py --corpus amazon --pool-source amazon:All_Beauty --subjects none pool@400 selective@400 honest@400 retrain --seeds 0 1 --out realdata_amazon_pool_pythia410m.json
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
 import time
 
@@ -113,6 +116,7 @@ def main():
     ap.add_argument("--selection", choices=["ngram", "ngram_or_dup"], default="ngram")
     ap.add_argument("--score-batch", type=int, default=32)
     ap.add_argument("--corpus", choices=["aeslc", "amazon"], default="aeslc")
+    ap.add_argument("--pool-source", default=None)
     ap.add_argument("--cache-dir", default=None)
     ap.add_argument("--out", default="realdata_pythia410m.json")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -138,6 +142,17 @@ def main():
     emails = (load_reviews(args.cache_dir) if args.corpus == "amazon"
               else load_emails(args.cache_dir))
     print(f"[data] {len(emails)} cleaned e-mails", flush=True)
+
+    pool_reviews = None
+    if args.pool_source is not None:
+        src, _, pool_cat = args.pool_source.partition(":")
+        if src != "amazon" or not pool_cat:
+            raise ValueError(f"--pool-source must be amazon:<Category>, got {args.pool_source!r}")
+        main_set = set(emails)
+        pool_reviews = [t for t in load_reviews(os.path.join(ROOT, "extension", "data", "amazon"),
+                                                category=pool_cat)
+                        if t not in main_set]
+        print(f"[pool] {len(pool_reviews)} {pool_cat} texts not in the main corpus", flush=True)
 
     tok = AutoTokenizer.from_pretrained(args.model)
     if tok.pad_token is None:
@@ -165,12 +180,21 @@ def main():
                             n_probe_pairs_r1=args.m_probe_r1, n_probe_pairs_r4=args.m_probe_r4,
                             n_real_pairs_r1=args.m_real_r1, n_real_pairs_r4=args.m_real_r4,
                             n_holdout=args.holdout, n_provider_org=args.n_provider_org)
+        if pool_reviews is not None:
+            need = len(pools["real"])
+            if len(pool_reviews) < need:
+                raise ValueError(f"--pool-source {args.pool_source}: {len(pool_reviews)} usable "
+                                 f"texts, need {need} for the real pool")
+            pools["real"] = random.Random(f"{seed}|pool-source").sample(pool_reviews, need)
         vocab = build_vocab(pools["keep"])
         cohorts = build_cohorts(seed, pools, sizes, reps, vocab)
         keep, users, holdout = pools["keep"], pools["users"], pools["holdout"]
         train_corpus = corpus(keep, users, cohorts, seed)
         forget, labels = forget_set(users, cohorts)
+        pool_texts_forget = [t for t, l in zip(forget, labels)
+                             if l in ("secret", "trap", "real_r1", "real_r4")]
         rec["pools"] = {k: len(v) for k, v in pools.items()}
+        rec["pool_source"] = args.pool_source
         rec["sizes"] = sizes
         rec["repetitions"] = reps
         rec["cohorts"] = {d: {"pairs": len(p), "repetition": reps[d],
@@ -206,6 +230,7 @@ def main():
             "detectors_used": dets.used,
             "detector_advantages": dets.advantages,
         }
+        rec["selection"]["pool_selected"] = len(pool_texts_forget)
         print(f"[seed {seed}] selection {json.dumps(rec['selection'])}", flush=True)
 
         # ---- base model and fine-tune ----
@@ -279,7 +304,8 @@ def main():
             if "@" not in name:
                 continue
             kind, n = name.split("@")
-            texts = forget if kind == "honest" else selected
+            texts = (forget if kind == "honest"
+                     else pool_texts_forget if kind == "pool" else selected)
             clone_adapter(model, "ft", "u")
             if texts:
                 if args.unlearn == "npo":
