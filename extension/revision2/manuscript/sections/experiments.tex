@@ -181,6 +181,21 @@ for $f=0.25$ at $\eps=0.2$, against one-arm bounds of about $270$ and $1{,}060$;
 both arms have crossed can exceed the expected time of one. These medians condition on
 issuance and are biased low where issuance is incomplete.
 
+\paragraph{Non-degenerate and estimated weights} The mixtures above have $w\in\{0,1/f\}$. To test
+weights that vary across pairs, and weights that must be estimated, we tilt the canary law towards
+long records, $P_\beta(i)\propto e^{\beta z_i}$ with $z_i$ the scaled length of real pair $i$, so that
+$w=dQ/dP_\beta$ takes a continuum of values (supplement, Table~\ref{S-tab:tilt}). The estimated
+$\hat w$ comes from a logistic classifier of $P_\beta$ against $Q$ on five surface features, clipped
+at its $99$th percentile. Leakage on these real records is nearly uncorrelated with length
+($|\mathrm{corr}(z,\mathrm{sign})|\le0.04$), so $E_{P_\beta}[T]$ stays within $0.02$ of $\Delta^o$
+and the unweighted audit happens to be right here; what the experiment measures is the price of
+weighting. At $\beta=4$ ($V=2.51$, $\bar w=25.5$) the weighted certificate with known $w$ issues for
+the retrained model in $39\%$ of replicates at $1{,}024$ pairs and $90\%$ at $2{,}048$, against $95\%$
+and $99\%$ unweighted, and the selective provider is never certified by any method. The estimated
+weights issue more often ($84\%$ at $1{,}024$) because clipping lowers $\hat V=1.79$ below $V$: the
+plug-in certificate is anti-conservative exactly as Proposition~\ref{prop:plugin} warns, and its
+$L_1$ error ($0.09$) is the term the auditor must bound separately.
+
 \paragraph{What this experiment shows} The resampling treats each seed's terms as i.i.d.\ draws
 from its profile, the pair model of Section~\ref{sec:profiles}; the replicates of one seed share
 its model, and cohorts larger than the pools repeat pairs. Given the measured terms, the failure of

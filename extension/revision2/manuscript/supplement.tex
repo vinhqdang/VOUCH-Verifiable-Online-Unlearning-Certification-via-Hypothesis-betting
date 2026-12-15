@@ -531,6 +531,16 @@ seeds; columns as in Table~\ref{M-tab:realdata}, with reviews in place of e-mail
 \resizebox{\textwidth}{!}{\input{tables/realdata_amazon}}
 \end{table*}
 
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Tilted canary law $P_\beta\propto e^{\beta z}$ on the real-e-mail pairs (Pythia-410M, NPO,
+eight seeds, $200$ resampled cohorts per cell, $\eps=0.2$, $\alpha=0.05$): issuance rate by cohort
+size. $V=E_P[w^2]$ and $\bar w=\max w$ for the true density ratio; the estimated $\hat w$ is clipped
+at its $99$th percentile. The selective provider ($400$ steps) is never certified.}
+\label{tab:tilt}
+\resizebox{\linewidth}{!}{\input{tables/tilt}}
+\end{table}
+
 \bibliographystyle{IEEEtranN}
 \bibliography{refs}
 
