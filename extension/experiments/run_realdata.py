@@ -81,8 +81,12 @@ def mean_logprob(model, tok, texts, device, bs):
                 ids[r, :len(s)] = torch.tensor(s)
                 att[r, :len(s)] = 1
             ids, att = ids.to(device), att.to(device)
-            logits = model(input_ids=ids, attention_mask=att).logits[:, :-1].float()
-            lp = torch.log_softmax(logits, -1).gather(-1, ids[:, 1:].unsqueeze(-1)).squeeze(-1)
+            logits = model(input_ids=ids, attention_mask=att).logits[:, :-1]
+            # row by row in float32: keeps memory bounded for large vocabularies
+            lp = torch.stack([
+                -torch.nn.functional.cross_entropy(logits[r].float(), ids[r, 1:], reduction="none")
+                for r in range(logits.shape[0])])
+            del logits
             m = att[:, 1:].float()
             out[a:a + len(chunk)] = ((lp * m).sum(1) / m.sum(1).clamp(min=1)).cpu().numpy()
     return out
