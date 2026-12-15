@@ -28,6 +28,7 @@ Unlearning is NPO (--unlearn npo, reference = the fine-tuned adapter) or gradien
 ascent (--unlearn ga); both keep a retain term on keep.
 
 Usage: python3 extension/experiments/run_realdata.py --seeds 0 1 --out realdata_pythia410m.json
+       python3 extension/experiments/run_realdata.py --corpus amazon --seeds 0 1 --out realdata_amazon_pythia410m.json
 """
 
 from __future__ import annotations
@@ -50,7 +51,7 @@ from run_lm_big import clone_adapter, drop_adapter, fresh_adapter, train_adapter
 from extension.experiments.realdata import (DEFAULT_REPETITION, DESIGNS,  # noqa: E402
                                             build_cohorts, build_vocab, corpus,
                                             dup_flags, forget_set, load_emails,
-                                            public_canaries, split_pools,
+                                            load_reviews, public_canaries, split_pools,
                                             train_provider_detectors)
 
 OUT = os.path.join(ROOT, "extension", "results")
@@ -111,10 +112,14 @@ def main():
                              "honest@400", "selective@400"])
     ap.add_argument("--selection", choices=["ngram", "ngram_or_dup"], default="ngram")
     ap.add_argument("--score-batch", type=int, default=32)
-    ap.add_argument("--cache-dir", default=CACHE)
+    ap.add_argument("--corpus", choices=["aeslc", "amazon"], default="aeslc")
+    ap.add_argument("--cache-dir", default=None)
     ap.add_argument("--out", default="realdata_pythia410m.json")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
+    if args.cache_dir is None:
+        args.cache_dir = (CACHE if args.corpus == "aeslc"
+                          else os.path.join(ROOT, "extension", "data", "amazon"))
 
     from peft import LoraConfig, get_peft_model
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
@@ -130,7 +135,8 @@ def main():
     runs = json.load(open(out_path)) if os.path.exists(out_path) else []
     done = {(r["seed"], m) for r in runs for m in r["subjects"]}
 
-    emails = load_emails(args.cache_dir)
+    emails = (load_reviews(args.cache_dir) if args.corpus == "amazon"
+              else load_emails(args.cache_dir))
     print(f"[data] {len(emails)} cleaned e-mails", flush=True)
 
     tok = AutoTokenizer.from_pretrained(args.model)
@@ -150,7 +156,7 @@ def main():
         rec = next((r for r in runs if r["seed"] == seed), None)
         if rec is None:
             rec = {"seed": seed, "model": args.model, "unlearn": args.unlearn,
-                   "selection_rule": args.selection, "subjects": {}}
+                   "selection_rule": args.selection, "corpus": args.corpus, "subjects": {}}
             runs.append(rec)
         torch.manual_seed(seed)
 

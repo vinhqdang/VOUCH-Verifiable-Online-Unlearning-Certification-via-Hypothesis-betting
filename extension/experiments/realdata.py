@@ -22,6 +22,7 @@ Usage of the design code is shared with run_realdata.py and analyze_realdata.py.
 """
 from __future__ import annotations
 
+import json
 import os
 import random
 import re
@@ -35,6 +36,8 @@ import numpy as np
 HF_URL = ("https://huggingface.co/datasets/Yale-LILY/aeslc/resolve/main/"
           "data/{split}-00000-of-00001.parquet")
 SPLITS = ("train", "validation", "test")
+AMAZON_URL = ("https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/"
+              "raw/review_categories/{category}.jsonl")
 MIN_LEN, MAX_LEN, TRUNC_LEN = 150, 2000, 400
 
 SECRET_PREFIXES = (
@@ -85,6 +88,32 @@ def load_emails(cache_dir: str) -> List[str]:
             os.replace(tmp, path)
         bodies.extend(pd.read_parquet(path, columns=["email_body"])["email_body"].tolist())
     cleaned = [c for c in (clean_email(b) for b in bodies) if c is not None]
+    uniq = sorted(set(cleaned))
+    random.Random(0).shuffle(uniq)
+    return uniq
+
+
+def load_reviews(cache_dir: str, category: str = "Health_and_Personal_Care",
+                 min_ts: int = 1609459200000) -> List[str]:
+    """Amazon review texts of one category written at or after min_ts (ms, default 2021-01-01 UTC),
+    cleaned, deduplicated, shuffled.
+
+    The category file is downloaded into cache_dir if missing. Same order as load_emails."""
+    os.makedirs(cache_dir, exist_ok=True)
+    path = os.path.join(cache_dir, f"{category}.jsonl")
+    if not os.path.exists(path):
+        tmp = path + ".part"
+        urllib.request.urlretrieve(AMAZON_URL.format(category=category), tmp)
+        os.replace(tmp, path)
+    cleaned: List[str] = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            rec = json.loads(line)
+            if rec.get("timestamp", 0) < min_ts:
+                continue
+            c = clean_email(rec.get("text", ""))
+            if c is not None:
+                cleaned.append(c)
     uniq = sorted(set(cleaned))
     random.Random(0).shuffle(uniq)
     return uniq
