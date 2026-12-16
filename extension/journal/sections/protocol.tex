@@ -1,0 +1,87 @@
+\subsection{The audit protocol and the cohort it needs}\label{sec:protocol}
+
+Algorithm~\ref{alg:audit} collects the steps of a weighted organic audit. Steps 1 to 3 happen
+before training and are committed; steps 4 to 9 run after the provider reports the deletion. With
+real-record canaries under Assumption~\ref{ass:pool} every weight is one and the algorithm reduces
+to a constant-fraction version of VOUCH's paired audit on real records; with synthetic canaries mixed in, the weights of the
+mixture of Section~\ref{sec:mixture} apply; with a canary law that only tilts the users' law, the
+weights are continuous and may be estimated (Proposition~\ref{prop:plugin}). The weights are
+pair-level; for record-level terms against a provider that acts on the trained record alone, use
+$w_1(c^{\mathrm{in}})$ with $V_1$ and $\bar w_1$ (Proposition~\ref{prop:record}). With an estimated
+or truncated weight, $\hat w$ replaces $w$, $V$ must bound $\mathbb E_P\hat w^2$, $\bar w$ is the
+truncation level, and the issued statement holds up to the slack of Proposition~\ref{prop:plugin}.
+
+\begin{algorithm}[t]
+\caption{Weighted organic audit (one score, one arm).}
+\label{alg:audit}
+\begin{algorithmic}[1]
+\Require canary law $P$, density ratio $w=dQ/dP$ (or estimate $\hat w$ and slack), bound $\bar w$,
+second moment $V=\mathbb E_Pw^2$, tolerance $\eps$, level $\alpha$, cohort size $N$
+\State Draw pairs $C_1,\dots,C_N\sim P$ and coins $b_1,\dots,b_N\sim\Bern(\frac12)$; commit to
+both.
+\State Insert each in-twin $c_i^{b_i}$ through the ordinary data path; keep the ghost
+$c_i^{1-b_i}$ out of training.
+\State Include the in-twins in the forget set with the users' deletion requests.
+\State After unlearning, draw a uniformly random reveal order $\pi$ and set $W_0=1$,
+$\lambda=\eps/(V+\eps^2+\bar w\eps)$.
+\For{$t=1,\dots,N$}
+\State Open the coin of pair $\pi(t)$, score both twins and compute the term $T_{\pi(t)}$.
+\State $Y_t\gets w(C_{\pi(t)})\,T_{\pi(t)}$;\quad $W_t\gets W_{t-1}\bigl(1+\lambda(\eps-Y_t)\bigr)$.
+\If{$W_t\ge1/\alpha$} \Return ISSUED: $\Delta^o<\eps$ (plus slack if $w$ is estimated) at level $\alpha$ \EndIf
+\EndFor
+\State \Return UNDETERMINED (the exact-null test of Section~\ref{sec:model} runs in parallel and
+may return REVOKED)
+\end{algorithmic}
+\end{algorithm}
+
+Table~\ref{tab:worked} evaluates the bounds of Theorem~\ref{thm:chi2} at the setting of our
+experiments, $\eps=0.2$ and $\alpha=0.05$, for designs that appear in the paper. A real-record
+cohort has first-order expected size $150$ under exact unlearning, between the lower bound $144$
+and the upper bound $229$ of the explicit bettor; mixing in synthetic canaries multiplies the
+first-order value and the lower bound by $1/f$, and the upper bound approximately so. The tilted design
+of Section~\ref{sec:exp-weighted} with $\beta=4$ has a moderate divergence, $V=2.51$, but a large
+maximal weight, $\bar w=25.5$, so the lower bound is vacuous ($x>1$) and the bettor's guarantee,
+$1{,}411$ pairs, is dominated by the $\bar w\eps$ term; the experiment certifies the retrained
+model in $39\%$ of replicates at $1{,}024$ pairs and in $90\%$ at $2{,}048$, in line with that
+bound. Figure~\ref{fig:cohort} shows the first-order cohort size as a function of $V$.
+
+\begin{table}[t]
+\centering\small
+\caption{Expected cohort size under exact unlearning at $\eps=0.2$, $\alpha=0.05$
+(Theorem~\ref{thm:chi2}): first-order value $2V\log(1/\alpha)/\eps^2$, lower bound (ii) and upper
+bound (i) of the explicit bettor; $x=\eps\bar w/V$.}
+\label{tab:worked}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Design & $V$ & $\bar w$ & $x$ & first order & lower & upper\\
+\midrule
+Real-record ($w\equiv1$) & $1$ & $1$ & $0.20$ & $150$ & $144$ & $229$\\
+Mixture, $f=0.5$ & $2$ & $2$ & $0.20$ & $300$ & $288$ & $450$\\
+Mixture, $f=0.25$ & $4$ & $4$ & $0.20$ & $599$ & $575$ & $893$\\
+Mixture, $f=0.1$ & $10$ & $10$ & $0.20$ & $1{,}498$ & $1{,}438$ & $2{,}221$\\
+Tilt, $\beta=4$ & $2.51$ & $25.5$ & $2.03$ & $376$ & -- & $1{,}411$\\
+Random secrets or traps & $\infty$ & $\infty$ & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.8\linewidth,height=6cm,xmode=log,ymode=log,
+  xlabel={$V=1+\chi^2(Q\|P)$},ylabel={pairs (first order)},
+  xmin=1,xmax=20,ymin=50,ymax=30000,legend pos=north west,legend cell align=left,
+  grid=both,grid style={gray!20}]
+\addplot[domain=1:20,samples=40,thick,blue] {2*x*ln(20)/0.1^2};
+\addlegendentry{$\eps=0.1$}
+\addplot[domain=1:20,samples=40,thick,red,dashed] {2*x*ln(20)/0.2^2};
+\addlegendentry{$\eps=0.2$}
+\addplot[domain=1:20,samples=40,thick,black,dotted] {2*x*ln(20)/0.3^2};
+\addlegendentry{$\eps=0.3$}
+\end{axis}
+\end{tikzpicture}
+\caption{First-order expected cohort size $2V\log(1/\alpha)/\eps^2$ of a weighted organic
+certificate at $\alpha=0.05$. A real-record design sits at $V=1$; a mixture with a fraction $f$ of
+real-record pairs at $V=1/f$; designs that miss the users' distribution have no finite value.}
+\label{fig:cohort}
+\end{figure}

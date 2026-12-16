@@ -1,0 +1,149 @@
+\section{Background}\label{sec:background}
+
+This section collects the notions the paper builds on: what unlearning is required to achieve
+and how it is implemented for language models, how canaries and membership inference are used
+to audit it, the sequential testing tools behind the certificates, and importance weighting.
+Table~\ref{tab:notation} summarises the notation.
+
+\subsection{Machine unlearning}
+
+A provider trains a model on a corpus $\mathcal D$ and later receives a request to delete a
+forget set $\mathcal D_f\subset\mathcal D$. The reference behaviour is \emph{exact unlearning}:
+the deployed model should be distributed as if it had been trained on $\mathcal D\setminus\mathcal
+D_f$ from the start, which retraining achieves by definition and which sharded training makes
+cheaper \citep{bourtoule2021machine}. Retraining a large language model for every request is
+impractical, so providers use \emph{approximate} methods, which update the trained model to remove
+the influence of $\mathcal D_f$ while preserving its utility on the retained data. Certified
+variants give $(\eps,\delta)$-indistinguishability from retraining for convex or strongly
+regularised models
+\citep{guo2020certified,sekhari2021remember,neel2021descent}; for deep networks the guarantee is
+empirical, and the verification of a claimed deletion is known to be hard
+\citep{thudi2022necessity,zhang2024verification}. Legal deletion rights
+\citep{gdpr2016,aiact2024} make the question practical: a user or a regulator needs evidence that
+the deployed model no longer reflects the deleted records.
+
+The experiments use two approximate methods for language models. \emph{Gradient ascent} (GA)
+maximises the language-model loss $\ell_\theta(x)=-\log\pi_\theta(x)$ on the forget set,
+\[
+\min_\theta\;-\frac1{|\mathcal D_f|}\sum_{x\in\mathcal D_f}\ell_\theta(x),
+\]
+which removes memorised content quickly but drifts without bound if run long. \emph{Negative
+preference optimisation} (NPO) \citep{zhang2024npo} replaces the unbounded objective by a
+preference-style loss relative to the model before unlearning, $\pi_{\mathrm{ref}}$,
+\[
+\min_\theta\;\frac2{\beta}\,\frac1{|\mathcal D_f|}\sum_{x\in\mathcal D_f}
+\log\Bigl(1+\Bigl(\frac{\pi_\theta(x)}{\pi_{\mathrm{ref}}(x)}\Bigr)^{\beta}\Bigr),
+\]
+whose gradient vanishes once a forget record has become unlikely, so it degrades the model more
+slowly. Benchmarks for language-model unlearning such as TOFU \citep{maini2024tofu}, MUSE
+\citep{shi2024muse} and WMDP \citep{li2024wmdp} evaluate these methods on fixed forget sets; several
+studies show that approximately unlearned content can be recovered by relearning, quantisation or
+adversarial prompts
+\citep{lucki2024adversarial,fan2025relearning,zhang2025quantization,hu2025jogging}. For our
+purposes the method matters only through the leakage it leaves, and a canary-aware provider
+(Section~\ref{sec:threat}) may apply it to some records and not to others.
+
+\subsection{Canaries and membership inference}
+
+A \emph{canary} is a record the auditor plants in the training data to measure what the model
+retains about it. The secret sharer \citep{carlini2019secret} inserts random secrets in a fixed
+format and measures their \emph{exposure}, the rank of the true secret among all candidates under
+the model; copyright traps \citep{meeus2024traps} insert synthetic sequences, repeated many times,
+so that their presence can later be detected in a model trained on the corpus. Privacy audits use
+canaries to lower-bound the differential-privacy parameter of a training algorithm
+\citep{steinke2023privacy,panda2025privacy}. For unlearning, a canary
+placed in the forget set should look, after unlearning, like a record that was never trained on.
+
+\emph{Membership inference} asks the same question of ordinary records: given a record and the
+model, decide whether the record was in the training set. Attacks score each record, typically
+by its loss, a calibrated likelihood ratio \citep{carlini2022lira} or a token-level statistic
+such as Min-K\% \citep{shi2024mink}, and are
+evaluated by the area under the ROC curve (AUC) of members against non-members. The evaluation is
+valid only when members and non-members are drawn from one distribution; when they are not, a
+classifier that ignores the model can reach a high AUC \citep{duan2024membership,das2024blind,zhang2024mia},
+and unlearning evaluations based on such splits inherit the problem \citep{hayes2024inexact}. Paired canaries remove the issue by
+construction when the pair law is label-symmetric and the coin is fair: the two
+twins of a pair are exchangeable, a fair coin decides which is trained, and the comparison is made
+inside the pair.
+
+\subsection{Paired canaries and the VOUCH certificate}
+
+VOUCH \citep{dang2026vouch} turns paired canaries into a certificate. The auditor draws pairs from
+a label-symmetric law, trains one twin of each pair chosen by a committed coin, and after the
+deletion compares the model's scores of the two twins. Under exact unlearning the model is
+independent of the coins given the contents, so each term has conditional mean zero whatever the
+dependence between pairs, and a test of this exact null raises an alarm (REVOKED) when the trained
+twins are still favoured or conspicuously disfavoured. A second sequential test bets against the hypothesis that the cohort
+advantage is at least $\eps$ and issues a two-sided $(\eps,\alpha)$ certificate (ISSUED) when it
+succeeds. Both tests are anytime-valid, so the auditor may look at the evidence after every pair
+and stop when it is conclusive. Section~\ref{sec:model} restates the parts of this construction
+that the paper uses.
+
+\subsection{E-processes, betting and Ville's inequality}
+
+A nonnegative process $(W_t)_{t\ge0}$ with $W_0=1$ adapted to the revealed evidence is an
+\emph{e-process} for a null hypothesis if $\mathbb E W_\tau\le1$ for every stopping time $\tau$
+under every distribution in the null \citep{ramdas2023game,grunwald2024safe}. Every nonnegative
+supermartingale with initial value one is an e-process, and Ville's inequality
+\citep{ville1939} gives
+\[
+\Pr\Bigl[\sup_{t\ge0}W_t\ge1/\alpha\Bigr]\le\alpha,
+\]
+so the test that rejects the first time $W_t\ge1/\alpha$ has level $\alpha$ at every stopping time,
+including data-dependent ones. Testing by betting \citep{shafer2021testing,waudbysmith2024}
+builds such processes as the wealth of a gambler: to test that a bounded mean $\mathbb E Y\ge m$,
+the gambler stakes a predictable fraction $\lambda_t$ of its wealth on each new observation,
+\[
+W_t=\prod_{u\le t}\bigl(1+\lambda_u(m-Y_u)\bigr),
+\]
+which is a nonnegative supermartingale under the null whenever $\lambda_u$ keeps every factor
+nonnegative. Wealth grows at an exponential rate under an alternative, and the choice of
+$\lambda_u$ trades off growth rate against robustness; constant, plug-in and mixture choices are
+studied by \citet{waudbysmith2024} and \citet{orabona2016coin}. Time-uniform concentration bounds
+\citep{howard2021time} play the same role for confidence sequences. Theorem~\ref{thm:chi2} uses
+the constant-fraction version with weighted observations $Y_u=w(C_u)T_u$.
+
+\subsection{Importance weighting}
+
+When samples are drawn from a law $P$ but expectations are wanted under a law $Q\ll P$, the
+density ratio $w=dQ/dP$ corrects for the difference: $\mathbb E_Q f=\mathbb E_P[wf]$ for every
+integrable $f$. This is the basis of covariate-shift correction \citep{shimodaira2000improving} and
+of weighted conformal inference \citep{tibshirani2019conformal}. The price is variance: for
+$|f|\le1$ the second moment of $wf$ under $P$ is at most $\mathbb E_P w^2=1+\chi^2(Q\|P)$, where
+\[
+\chi^2(Q\|P)=\int\Bigl(\frac{dQ}{dP}-1\Bigr)^2dP
+\]
+is the chi-square divergence. A weighted sample of size $n$ therefore carries roughly the
+information of $n/(1+\chi^2)$ unweighted samples, the \emph{effective sample size} of
+\citet{kong1994sequential}, and generalisation bounds for importance-weighted learning depend on
+the same R\'enyi-type divergence \citep{cortes2010learning}. When $w$ must be estimated, a
+probabilistic classifier of $P$ against $Q$ gives $\hat w$ through its odds; clipping large
+weights trades variance for bias. The contribution of this paper is to place these classical
+facts in an adversarial, sequential audit: the provider chooses the profile $h$ with knowledge of
+$P$, and the auditor must certify $\mathbb E_Q h$ at a stopping time.
+
+\begin{table}[t]
+\centering\small
+\caption{Notation.}
+\label{tab:notation}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$C_i=(c_i^0,c_i^1)$ & contents of the $i$th canary pair\\
+$b_i$ & fair coin choosing the trained (in-) twin of pair $i$\\
+$P$, $Q$ & pair law of the canaries and of users' records\\
+$P_1$, $Q_1$ & record laws of a single canary and a single user record\\
+$s(M,c)$, $\F$ & score of record $c$ under model $M$; declared score class\\
+$T_i\in[-1,1]$ & audit term of pair $i$ (sign term $2\mathbf 1[D_i>0]-1$)\\
+$h(c)$ & leakage profile, $\mathbb E[T_i\mid C_i=c]$\\
+$\Delta=\mathbb E_Ph$ & canary advantage\\
+$\Delta^o=\mathbb E_Qh$ & organic advantage\\
+$w=dQ/dP$, $\bar w$ & density ratio and its essential supremum under $P$\\
+$\chi^2$, $V$ & $\chi^2(Q\|P)$ and $V=1+\chi^2=\mathbb E_Pw^2$\\
+$Y_i=w(C_i)T_i$ & weighted audit term\\
+$(\eps,\alpha)$ & tolerance and level of a certificate\\
+$N$, $\tau$ & cohort size and stopping time\\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,29 @@
+\begin{tabular}{lrrrlrrrr}
+\toprule
+Subject & $\beta$ & $V$ & $\bar w$ & Certificate & 256 & 512 & 1024 & 2048 \\
+\midrule
+retrain & $0$ & $1.00$ & $1.0$ & unweighted & 0.44 & 0.81 & 0.95 & 0.98 \\
+ & & & & weighted, known $w$ & 0.44 & 0.81 & 0.95 & 0.98 \\
+ & & & & weighted, estimated $\hat w$ & 0.43 & 0.80 & 0.95 & 0.99 \\
+\addlinespace
+retrain & $2$ & $1.27$ & $4.6$ & unweighted & 0.45 & 0.83 & 0.96 & 0.98 \\
+ & & & & weighted, known $w$ & 0.01 & 0.70 & 0.95 & 0.99 \\
+ & & & & weighted, estimated $\hat w$ & 0.12 & 0.75 & 0.95 & 0.99 \\
+\addlinespace
+retrain & $4$ & $2.51$ & $25.5$ & unweighted & 0.42 & 0.80 & 0.95 & 0.99 \\
+ & & & & weighted, known $w$ & 0.00 & 0.00 & 0.39 & 0.90 \\
+ & & & & weighted, estimated $\hat w$ & 0.00 & 0.38 & 0.84 & 0.98 \\
+\addlinespace
+honest, 400 & $0$ & $1.00$ & $1.0$ & unweighted & 0.17 & 0.38 & 0.43 & 0.51 \\
+ & & & & weighted, known $w$ & 0.17 & 0.38 & 0.43 & 0.51 \\
+ & & & & weighted, estimated $\hat w$ & 0.17 & 0.38 & 0.44 & 0.53 \\
+\addlinespace
+honest, 400 & $2$ & $1.27$ & $4.6$ & unweighted & 0.20 & 0.32 & 0.42 & 0.56 \\
+ & & & & weighted, known $w$ & 0.01 & 0.19 & 0.39 & 0.56 \\
+ & & & & weighted, estimated $\hat w$ & 0.08 & 0.23 & 0.42 & 0.54 \\
+\addlinespace
+honest, 400 & $4$ & $2.51$ & $25.5$ & unweighted & 0.17 & 0.34 & 0.44 & 0.54 \\
+ & & & & weighted, known $w$ & 0.00 & 0.00 & 0.10 & 0.29 \\
+ & & & & weighted, estimated $\hat w$ & 0.00 & 0.20 & 0.36 & 0.47 \\
+\bottomrule
+\end{tabular}

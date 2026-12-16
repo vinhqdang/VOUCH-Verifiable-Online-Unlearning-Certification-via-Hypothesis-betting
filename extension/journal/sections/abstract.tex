@@ -1,0 +1,18 @@
+Unlearning audits plant canaries, request their deletion and test whether
+the model still favours them. A certificate on canaries speaks for
+users' deleted data only if the provider cannot tell the two apart, yet canaries are recognisable
+by their content. Weighting each canary's audit term by the density ratio
+between the users' law and the canary law identifies the users' leakage for every provider. An
+anytime-valid betting certificate on these terms needs, to first order, $2(1+\chi^2)\log(1/\alpha)/\eps^2$ canary pairs, where $\chi^2$ is the chi-square divergence
+of the users' law from the canary law. A matching lower bound makes this cost unavoidable for
+sign-based audits; against providers that act on the trained record alone the record-level
+divergence applies. Audits that ignore the contents cannot certify tolerances below the canaries'
+distance from the users' data, and no audit can certify leakage below the users' mass that the
+canaries miss, nearly all of it for random secrets and traps. Canaries made of users' own records
+have $\chi^2=0$. On Enron e-mails and on Amazon reviews written after the model's pre-training,
+with Pythia-410M, a provider that unlearns only what an $n$-gram detector flags passes a paired
+audit on secret-sharer and copyright-trap canaries in most runs, while pairs of real records seen
+once revoke it in every run and track the leakage of the users' deleted records. Gradient ascent
+and Pythia-1B, on e-mails, agree for the trap canaries. Resampled designs with known and
+estimated weights reproduce the predicted failure of unweighted audits and
+the cost of weighting.

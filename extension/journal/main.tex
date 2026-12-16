@@ -1,0 +1,92 @@
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{xurl}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{proprep}{Proposition}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\Bern}{\mathrm{Bern}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\TV}{\mathrm{TV}}
+
+\journal{(journal to be decided)}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Certifying Unlearning of the Data Users Delete: Canary-Aware Providers, Weighted Audits
+and Real-Record Canaries}
+
+\author{Quang-Vinh Dang\corref{cor1}}
+\ead{vinh.dq4@buv.edu.vn}
+\cortext[cor1]{ORCID: 0000-0002-3877-8024.}
+\affiliation{organization={British University Vietnam},
+            city={Hung Yen},
+            country={Vietnam}}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\begin{keyword}
+Machine unlearning \sep auditing \sep canaries \sep membership inference \sep importance
+weighting \sep sequential testing \sep e-values \sep large language models
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/intro}
+\input{sections/background}
+\input{sections/model}
+\input{sections/theory}
+\input{sections/design}
+\input{sections/experiments}
+\input{sections/realdata_more}
+\input{sections/synthetic}
+\input{sections/related}
+\input{sections/discussion}
+
+\section*{Acknowledgment}
+The AI assistant Claude (Anthropic) was used to support writing and coding. The author reviewed all
+AI-assisted content and takes full responsibility for the content of this paper.
+
+\section*{Code and data availability}
+The e-mails are the public AESLC release of the Enron corpus and the reviews come from the public
+Amazon Reviews 2023 collection; all other records are fictitious and generated deterministically
+from committed seeds. Code, per-seed results and the scripts that produce every table and figure
+are available at
+\url{https://github.com/vinhqdang/VOUCH-Verifiable-Online-Unlearning-Certification-via-Hypothesis-betting},
+directory \texttt{extension/}.
+
+\appendix
+\input{sections/app_proofs}
+\input{sections/app_time}
+
+\bibliographystyle{elsarticle-num-names}
+\bibliography{refs}
+
+\end{document}

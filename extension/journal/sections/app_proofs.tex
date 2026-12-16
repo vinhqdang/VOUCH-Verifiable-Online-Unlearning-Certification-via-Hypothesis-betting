@@ -1,0 +1,55 @@
+\section{Score classes and continuous monitoring}\label{sec:s-proofs}
+
+\subsection{Semantic twins and their exact null}
+
+A \emph{semantic twin} pair names a fictitious entity $e$ and an attribute (birthplace,
+profession) and states two incompatible values: $c^0$ says that $e$ has value $v$, $c^1$ that it
+has $v'\neq v$. The generator draws the two values as an unordered pair and swaps them by a fair
+coin, so it is label-symmetric by construction. Each score compares the two values under the same
+prompt: \emph{literal}, the mean token log-probability of the value after the trained prefix
+(``$e$ was born in''); \emph{belief}, the same quantity averaged over a committed set of
+paraphrased questions none of which is trained (``Where was $e$ born?''); \emph{belief\_max}, the
+maximum over the set; and the \emph{calibrated} version of each, which subtracts the score under
+the frozen base model $M_0$. We call the calibrated belief scores \emph{paraphrase} scores.
+
+\begin{proposition}[Exact null for semantic twins]\label{prop:semantic}
+If $M$ is conditionally independent of the coins given the contents, then for every score above
+and every step $t$ of a reveal order chosen independently of the signs,
+$Z^{(s)}_{\pi(t)}\mid\F_{t-1}\sim\Bern(\frac12)$ exactly.
+\end{proposition}
+
+Write $\F_{t-1}$ for the auditor's information after $t-1$ reveals.
+\input{sections/_semantic_proof}
+
+\subsection{Enlarging the score class}
+
+\begin{proposition}[Cost of enlarging the class]\label{prop:class}
+Let $\F'\supseteq\F$ be finite. (i) The false-certificate probability stays at most $\alpha$
+without correction for $|\F'|$; enlarging the class can only delay issuance. (ii) Under the exact
+null, a weighted average $\sum_s\omega_sE_s$ of the alarm's wealth processes is a nonnegative
+supermartingale with initial value one, so revoking when it reaches $1/\alpha$ has error at most
+$\alpha$, and it dominates every Bonferroni rule ``revoke when some $E_s\ge1/(\omega_s\alpha)$''.
+(iii) In the sign model of Proposition~\ref{prop:anytime}, a leaking score with weight $\omega$ delays
+the oracle alarm by at most $\log(1/\omega)/\KL$.
+\end{proposition}
+
+Write $E_s$ for the wealth process of arm $s$ and $E=\sum_s\omega_sE_s$.
+\input{sections/_class_proof}
+
+\subsection{The price of continuous monitoring}
+
+\input{sections/_anytime_prop}
+
+\begin{proof}[Proof of Proposition~\ref{prop:anytime}]
+
+\input{sections/_anytime_proof}
+
+Table~\ref{tab:anytime} checks the constants by simulation. A two-sided sequential test runs
+two arms at level $\alpha/2$, so its oracle expected time is $2\log(2/\alpha)/\Delta^2\,(1+o(1))$
+as $\Delta\to0$, while the two-sided fixed-sample sign test needs
+$n\approx(z_{1-\alpha/2}+z_{1-\beta})^2/\Delta^2$ pairs for power $1-\beta$. At $\alpha=0.05$
+the constants are $7.4$ for the sequential oracle and $3.8$, $7.9$, $10.5$ for power $0.5$,
+$0.8$, $0.9$.
+
+\input{sections/_anytime_table}
+

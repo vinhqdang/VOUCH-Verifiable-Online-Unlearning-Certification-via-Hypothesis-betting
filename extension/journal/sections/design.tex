@@ -1,0 +1,93 @@
+\section{Canary designs}\label{sec:design}
+
+Section~\ref{sec:theory} scores a canary design by two numbers computed before any model is
+trained: the mass of the users' distribution it leaves uncovered, which no cohort size can
+certify against a provider that keeps it memorised (Corollary~\ref{cor:uncovered}), and the
+divergence $1+\chi^2$ on the covered part, the factor by which it multiplies the cohort size
+(Theorem~\ref{thm:chi2}; for providers that act on the trained record, the record-level
+$1+\chi^2(Q_1\|P_1)$ of Proposition~\ref{prop:record}). This section applies the two
+numbers to the designs in use and presents the design that minimises both.
+
+\subsection{Designs in use}
+
+\emph{Secret sharer} \citep{carlini2019secret}: a fixed prefix followed by a random secret, such
+as a nine-digit number. \emph{Copyright traps} \citep{meeus2024traps}: sequences of words that do
+not occur in the users' data, here independent sequences of common words. \emph{VOUCH}
+\citep{dang2026vouch}: paired records with random alphanumeric secrets. \emph{Template facts}:
+fictitious entities with attributes from a generator, as in TOFU \citep{maini2024tofu}. The users'
+distribution places essentially no mass on random secrets or on trap sequences, so for these
+designs the uncovered mass is close to one and, by Corollary~\ref{cor:uncovered}, a certificate
+from them says nothing about the users' data whatever its size, against a provider that keeps the
+users' records memorised; the experiments confirm that a
+detector separates them perfectly. Template facts cover the users' distribution only as far as
+the template generator matches it, which the auditor cannot check without samples of users'
+records; with such samples, the next design is available.
+
+Repetition is part of the contents: a canary repeated verbatim is flagged by a duplicate detector
+whatever its text, and a design that repeats canaries to strengthen their memorisation shifts $P$
+away from the users' records, which are mostly seen once \citep{kandpal2022deduplicating}.
+
+\subsection{Real-record canaries}\label{sec:realrecord}
+
+Let the auditor hold a pool of records of the users' kind, for example contributed by
+consenting users or produced by accounts the auditor operates in the ordinary way. A
+\emph{real-record} pair consists of two distinct records drawn at random from the pool, different
+pairs using disjoint records, and a fair coin decides which is trained. The pair law is label-symmetric by construction, so the exact null of
+paired audits holds without any generator and without any assumption on the pool. What the
+certificate says about the users depends on one assumption.
+
+\begin{assumption}[Exchangeable pool]\label{ass:pool}
+The pool records and the records users delete are independent draws from one record law $Q_1$,
+and the provider treats a record identically whether it arrives through the pool or from a user.
+\end{assumption}
+
+Under Assumption~\ref{ass:pool}, the canary pairs are drawn from $Q$ itself, so $w\equiv1$,
+$\chi^2=0$ and nothing is uncovered: the canary advantage is the organic advantage for every
+provider, the unweighted audit is the weighted one, and Theorem~\ref{thm:chi2} gives the smallest
+cohort size of any design for sign terms, $2\log(1/\alpha)/\eps^2$ to first order. A content
+detector cannot separate the canaries from the users' records better than chance, so the provider
+has no rule to exploit. A finite pool is a sample of $Q_1$, not $Q_1$ itself; the statement
+concerns the population from which pool and users are drawn. The assumption cannot be checked by
+the auditor from its own data, as neither the no-provenance condition of Section~\ref{sec:threat}
+can; it replaces the generator assumption of synthetic designs by a sampling assumption about
+which records reach the pool.
+
+Three caveats apply. First, when Assumption~\ref{ass:pool} fails,
+for instance because consenting users differ from the rest, the mismatch is exactly the $L_1$
+term of Proposition~\ref{prop:plugin}, and weights estimated from a larger unlabelled sample can
+correct a known shift. Second, the in-twins must be trained like users' records, in particular
+seen as often; each appears once in our experiments. Third, real records carry the privacy
+obligations of the data they come from; the auditor needs the contributors' consent to have
+their records trained and deleted, which is the service the audit tests.
+
+The power of a real-record design is the power that the users' own data offer: the organic
+advantage of records that appear once is a property of the model, the data and the training
+budget, not of the design. On the synthetic biographies of Section~\ref{sec:exp-synthetic} it was
+too small to detect at our budget; on real e-mails that appear once in a corpus trained for about
+$2.5$ epochs it is above one half (Section~\ref{sec:exp-real}). More power from canaries can come
+only from records the provider can tell apart.
+
+\subsection{Mixtures and the price of a mismatch}\label{sec:mixture}
+
+An auditor with few real records may mix them with synthetic canaries. If a fraction $f$ of pairs
+are real-record pairs and the rest are designs the users' distribution never produces, then
+$w=1/f$ on real pairs and $w=0$ on the others, $\bar w=1+\chi^2=1/f$, and the weighted certificate
+needs $1/f$ times the cohort of a pure real-record design. The unweighted audit of the same
+mixture estimates $f\Delta^o+(1-f)\Delta_{\mathrm{syn}}$, and a provider that unlearns only the
+synthetic part passes it whenever $f\Delta^o<\eps$, and one that also over-forgets the
+synthetic part can push its mean to zero (Corollary~\ref{cor:unweighted}). Section~\ref{sec:exp-weighted} runs both
+audits on real model outputs.
+
+\input{sections/protocol}
+
+\subsection{Score classes and continuous monitoring}\label{sec:class}
+
+The audit term may combine several declared scores, for example a raw and a base-model calibrated
+log-probability. Enlarging the declared class costs nothing in certificate error, since a false
+certificate requires the wealth of a violated score to cross $1/\alpha$, and the alarm's wealth
+processes can be merged by averaging \citep{vovk2021evalues}; paraphrase scores catch residue
+that an incomplete forget set leaves behind (Appendix~\ref{sec:s-proofs}, Proposition~\ref{prop:class} and
+Section~\ref{sec:s-squeeze}). Continuous monitoring costs a constant factor: in the sign model
+no level-$\alpha$ sequential test stops in fewer than $\log(1/\alpha)/\KL$ expected samples and an
+oracle bettor comes within $\log(1+\Delta)/\KL$ of it (Appendix~\ref{sec:s-proofs},
+Proposition~\ref{prop:anytime}).
