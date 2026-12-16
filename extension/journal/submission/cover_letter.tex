@@ -1,0 +1,48 @@
+\documentclass[11pt]{letter}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\signature{Quang-Vinh Dang\\British University Vietnam, Hung Yen, Vietnam\\vinh.dq4@buv.edu.vn\\ORCID 0000-0002-3877-8024}
+\address{}
+\begin{document}
+\begin{letter}{The Editor-in-Chief\\Computers \& Security}
+\opening{Dear Editor,}
+
+Please consider the enclosed manuscript, \emph{Certifying Unlearning of the Data Users Delete:
+Canary-Aware Providers, Weighted Audits and Real-Record Canaries}, for publication in
+\emph{Computers \& Security} as a full-length research article.
+
+Laws that grant a right to erasure let users ask a model provider to delete their data, and the
+users, or an auditor acting for them, need a way to check that deletion happened. Current
+unlearning audits plant canaries, request their deletion and test whether the model still
+favours them. The manuscript shows that such an audit speaks for the users' data only if the
+provider cannot tell canaries from users' records, and that random-string and copyright-trap
+canaries are easy to tell apart. A provider that unlearns only what a simple $n$-gram detector
+flags passes these audits while keeping the users' data. The paper then shows how to close the
+gap: weighting each audit term by the density ratio between the users' law and the canary law,
+with a sample cost of $2(1+\chi^2)\log(1/\alpha)/\varepsilon^2$ canary pairs that a matching lower
+bound shows to be unavoidable, and, at no extra cost, canaries made of real records. We think the
+adversarial provider and the audit design make the work a good fit for the journal's readership.
+
+\paragraph{Relation to prior work.} The manuscript builds on the author's VOUCH protocol (paired
+ghost canaries with an anytime-valid betting certificate), accepted in \emph{Machine Learning}
+(Springer, 2026, in press) and cited as such. VOUCH certifies forgetting of the canaries
+themselves; it does not ask whether the canaries represent the users' data, and it assumes a
+provider that cannot recognise them. All results here are new: the canary-aware threat model, the
+weighted certificate with its upper and lower bounds and its plug-in version for estimated
+weights, the bounds for unweighted audits and uncovered mass, real-record canaries, and every
+experiment. These include real-data audits on Enron e-mails and on Amazon reviews written after
+the models' pre-training, with Pythia-410M, Pythia-1B and Qwen2.5-0.5B and two unlearning methods,
+and two runs that break the real-record design's assumptions (a pool from another population and a
+provider who knows the pool). The background section recalls VOUCH's verifier so that the paper
+can be read on its own.
+
+The manuscript is not published and is not under consideration elsewhere. Code, per-seed results
+and the scripts that produce every table and figure are public at
+\url{https://github.com/vinhqdang/VOUCH-Verifiable-Online-Unlearning-Certification-via-Hypothesis-betting}.
+The use of generative AI in the preparation of the work is declared in the manuscript, following
+the journal's policy. The author declares no competing interests.
+
+\closing{Sincerely,}
+\end{letter}
+\end{document}

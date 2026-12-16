@@ -1,0 +1,5 @@
+Audits on synthetic canaries can certify providers that keep users' deleted data
+Weighted audits need 1+chi-square times more canary pairs, matched by a lower bound
+Real-record canaries revoke selective providers that synthetic canaries certify
+Results hold on e-mails and reviews, Pythia and Qwen, NPO and gradient ascent
+A pool from another population, or known to the provider, yields false certificates
