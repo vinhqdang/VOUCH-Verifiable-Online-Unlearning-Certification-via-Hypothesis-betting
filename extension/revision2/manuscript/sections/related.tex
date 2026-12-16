@@ -7,10 +7,10 @@ lower bound on the privacy parameter of a training algorithm from randomly inclu
 training can be tested later \citep{meeus2024traps}. VOUCH \citep{dang2026vouch} adds a paired
 control and betting e-processes \citep{waudbysmith2024,ramdas2023game,shafer2021testing,
 grunwald2024safe} to certify one unlearning run with an exact null. Privacy audits of language models design
-canaries that are easier to memorise \citep{panda2025privacy}, and dataset inference and data
-watermarks test whether a model was trained on a given collection
-\citep{maini2021dataset,wei2024proving}. These audits certify a
-property of the planted records; none of them asks what the certificate says about the users'
+canaries that are easier to memorise \citep{panda2025privacy}, dataset inference tests whether a suspect model was derived from a given dataset
+\citep{maini2021dataset}, and data watermarks whether a model was trained on a given collection
+\citep{wei2024proving}. These audits certify a
+property of the records they test; none of them asks what the certificate says about the users'
 data when the provider can tell the two apart, and their statistics use the audit terms alone,
 which Corollary~\ref{cor:unweighted} shows to be insufficient for that purpose.
 
@@ -29,10 +29,10 @@ covariate shift \citep{shimodaira2000improving}, and the sample complexity of im
 learning is governed by R\'enyi divergences between the two laws, in particular of order two
 \citep{cortes2010learning}. Our setting differs in that the leakage profile is chosen by an
 adversary that knows the canary law, the auditor's test must be valid at every stopping time, and
-the lower bound is minimax over providers. Sequential tests under distribution shift
-\citep{podkopaev2022tracking} and weighted conformal inference \citep{tibshirani2019conformal}
-reweight by a density ratio for prediction and monitoring, not against an adversarial
-provider. The upper bound uses a betting e-process and Ville's
+the lower bound is minimax over providers. Sequential tests for harmful distribution shift
+\citep{podkopaev2022tracking} monitor the risk of a deployed model, and weighted conformal
+inference \citep{tibshirani2019conformal} reweights by a density ratio for prediction; neither
+faces an adversarial provider. The upper bound uses a betting e-process and Ville's
 inequality; the lower bound uses the change-of-measure argument of sequential testing
 \citep{wald1945sequential,kaufmann2016complexity}.
 
