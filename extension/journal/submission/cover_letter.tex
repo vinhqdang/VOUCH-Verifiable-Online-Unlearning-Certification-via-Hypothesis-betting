@@ -5,12 +5,12 @@
 \signature{Quang-Vinh Dang\\British University Vietnam, Hung Yen, Vietnam\\vinh.dq4@buv.edu.vn\\ORCID 0000-0002-3877-8024}
 \address{}
 \begin{document}
-\begin{letter}{The Editor-in-Chief\\Computers \& Security}
+\begin{letter}{The Editor-in-Chief\\Neural Networks}
 \opening{Dear Editor,}
 
 Please consider the enclosed manuscript, \emph{Certifying Unlearning of the Data Users Delete:
 Canary-Aware Providers, Weighted Audits and Real-Record Canaries}, for publication in
-\emph{Computers \& Security} as a full-length research article.
+\emph{Neural Networks} as a full-length research article.
 
 Laws that grant a right to erasure let users ask a model provider to delete their data, and the
 users, or an auditor acting for them, need a way to check that deletion happened. Current
@@ -21,8 +21,12 @@ canaries are easy to tell apart. A provider that unlearns only what a simple $n$
 flags passes these audits while keeping the users' data. The paper then shows how to close the
 gap: weighting each audit term by the density ratio between the users' law and the canary law,
 with a sample cost of $2(1+\chi^2)\log(1/\alpha)/\varepsilon^2$ canary pairs that a matching lower
-bound shows to be unavoidable, and, at no extra cost, canaries made of real records. We think the
-adversarial provider and the audit design make the work a good fit for the journal's readership.
+bound shows to be unavoidable, and, at no extra cost, canaries made of real records. The work
+combines learning theory (a sample-complexity bound driven by the $\chi^2$ divergence between two
+data laws, with a matching lower bound) with experiments on fine-tuned language models
+(Pythia-410M, Pythia-1B and Qwen2.5-0.5B, unlearned by negative preference optimisation and
+gradient ascent), and we believe it fits the journal's interest in the theory and practice of
+learning systems and their trustworthiness.
 
 \paragraph{Relation to prior work.} The manuscript builds on the author's VOUCH protocol (paired
 ghost canaries with an anytime-valid betting certificate), accepted in \emph{Machine Learning}
