@@ -3,12 +3,13 @@
 
 Usage: python3 extension/experiments/make_realdata_table.py \
            extension/results/realdata_pythia410m_analysis.json \
-           extension/revision2/manuscript/tables/realdata.tex
+           extension/revision2/manuscript/tables/realdata.tex [record-noun, default e-mail]
 """
 import json
 import sys
 
-ORDER = ["none", "retrain", "honest@200", "honest@400", "selective@200", "selective@400"]
+ORDER = ["none", "retrain", "honest@200", "honest@400", "selective@200", "selective@400",
+         "pool@200", "pool@400"]
 CANARY = ["secret", "trap", "real_r1", "real_r4"]
 PROBE = ["probe_r1", "probe_r4"]
 
@@ -20,13 +21,13 @@ def name(s):
     return s
 
 
-def main(src, dst):
+def main(src, dst, record="e-mail"):
     a = json.load(open(src))
     rows = {r["subject"]: r for r in a["rows"]}
     out = [r"\begin{tabular}{l" + "rr" * len(CANARY) + "rr" * len(PROBE) + "c}", r"\toprule"]
     head = [" "]
     for d, lab in zip(CANARY, ["secret sharer", "copyright trap",
-                               r"real e-mail $\times1$", r"real e-mail $\times4$"]):
+                               rf"real {record} $\times1$", rf"real {record} $\times4$"]):
         head.append(r"\multicolumn{2}{c}{" + lab + "}")
     for d, lab in zip(PROBE, [r"users $\times1$", r"users $\times4$"]):
         head.append(r"\multicolumn{2}{c}{" + lab + "}")
@@ -58,4 +59,4 @@ def main(src, dst):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:4])

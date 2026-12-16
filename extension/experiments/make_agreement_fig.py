@@ -1,7 +1,8 @@
 """Write pgfplots coordinates: organic probe advantage vs canary-cohort advantage, all real-data configurations."""
 import json, os
 CFG = ["realdata_pythia410m_analysis.json", "realdata_pythia410m_ga_analysis.json",
-       "realdata_pythia1b_analysis.json", "realdata_amazon_410m_analysis.json"]
+       "realdata_pythia1b_analysis.json", "realdata_amazon_410m_analysis.json",
+       "realdata_qwen05b_analysis.json"]
 here = os.path.dirname(os.path.abspath(__file__))
 coords = {"real_r1": [], "secret": [], "trap": []}
 for f in CFG:

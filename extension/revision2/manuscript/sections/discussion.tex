@@ -4,17 +4,21 @@
 canaries speaks for the users' data only through the density ratio between the two laws; an
 audit should state the law its canaries are drawn from and, when it is not the users' law, weight
 the terms and report the estimated $1+\chi^2$ and uncovered mass. Second, the cheapest design is
-made of users' own records, which requires a pool of records contributed with consent and an
-injection path indistinguishable from ordinary use. Third, canaries should be trained as users'
+made of users' own records, which requires a pool of records contributed with consent, drawn from
+the same population as the users who delete, kept secret from the provider, and injected through a
+path indistinguishable from ordinary use. Third, canaries should be trained as users'
 records are, in particular not repeated when users' records are not. Fourth, a membership-inference
 audit should compare members with non-members drawn from one population, as ghost twins and the
 holdout of our real-data experiment are.
 
 \paragraph{What the certificate covers} For real-record canaries the link to the users rests on
 Assumption~\ref{ass:pool}: pool and deleted records come from one law and are treated alike. The
-auditor cannot verify it from its own data, and our experiment satisfies it by construction, since
-pool and users are random subsets of one corpus; an experiment with a pool drawn from different
-mailboxes than the deleted users would measure the bias when it fails. The organic advantage is
+auditor cannot verify it from its own data. Our main experiments satisfy it by construction, since
+pool and users are random subsets of one corpus, and a run that breaks it shows the cost: with a
+pool of beauty reviews auditing users' health-care reviews, the real-review cohort certified honest
+NPO in $99\%$ of runs while the users' records kept a calibrated advantage of $+0.27$ that their
+probe detected in $75\%$ of runs (Section~\ref{S-sec:s-realdata}). The failure is anti-conservative:
+the shifted pool lost its advantage under unlearning faster than the users' records. The organic advantage is
 also counterfactual: the leakage the
 run shows on users' records planted like canaries. It equals the leakage of the records users
 actually deleted only to the extent that those records are distributed like the auditor's pool and
@@ -42,18 +46,23 @@ predictions for a given one.
 
 \paragraph{Scope of the evaluation} The main real-data experiment uses Pythia-410M, NPO, one e-mail
 corpus and eight seeds; Section~\ref{S-sec:s-realdata} repeats it with gradient ascent (four
-seeds), with Pythia-1B (three seeds) and on Amazon reviews (five seeds): the trap cohort again passes the selective provider and the
-real-record cohort again revokes it, while on Pythia-1B the selective provider does not remove
-the secret canaries; the end-to-end synthetic experiment adds eight seeds on biographies. The
+seeds), with Pythia-1B (three seeds), with Qwen2.5-0.5B (four seeds) and on Amazon reviews (five
+seeds). The real-record cohort revokes the selective provider in every run of every configuration
+and stays within $0.05$ of the users' probe; the synthetic cohorts depend on the model, since
+Pythia-1B keeps the secret canaries and Qwen the traps after selective unlearning; the end-to-end synthetic experiment adds eight seeds on biographies. The
 provider's detectors are character $n$-gram classifiers, which suffice for the designs tested; a
 real-record design has no detector to exploit by construction, but a provider with side information
-about the auditor's pool, for example its contributors' identities, would have one. The weighted
-experiment resamples measured terms rather than training models on mixed designs. Models beyond 1B parameters
+about the auditor's pool, for example its contributors' identities, would have one. Given the
+pool, a provider that unlearned only the canaries obtained a false certificate on the real-e-mail
+cohort in $46\%$ of runs over two seeds, while the users' records kept an advantage of $+0.43$; the repeated
+real records and the traps still revoked it. The weighted
+experiment resamples measured terms rather than training models on mixed designs. The models are two families up to 1B parameters; larger models
 and corpora other than e-mails and reviews remain untested. The power of real-record canaries
 depends on how strongly the model memorises records seen once. Pythia saw Enron e-mails in
 pre-training, which could enlarge the organic advantage; the Amazon reviews postdate its
 pre-training, and their advantage without unlearning, $+0.61$, is no smaller than that of the
-e-mails, so pre-exposure does not explain the contrast. Validity does not depend on this, since the null is exact whatever the
+e-mails, and Qwen2.5-0.5B, pre-trained on a different corpus \citep{qwen2024qwen25}, shows the same agreement, so
+pre-exposure does not explain the contrast. Validity does not depend on this, since the null is exact whatever the
 exposure, but a smaller organic advantage gives fewer alarms and makes an honest provider easier
 to certify. Already here the real-e-mail cohort issues no certificate for honest NPO at
 $\eps=0.2$ with $1{,}024$ pairs, because its advantage is too close to $\eps$.

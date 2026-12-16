@@ -79,7 +79,10 @@ certify retraining in $94\%$ to $99\%$ of runs, as the level allows. On Amazon r
 after Pythia's pre-training data was collected, five seeds give the same contrast: the selective
 provider passes the secret and trap audits in $94\%$ and $99\%$ of runs, the real-review cohort
 revokes it in every run, and its advantage, $+0.595$, matches the users' $+0.571$
-(Section~\ref{S-sec:s-realdata}).
+(Section~\ref{S-sec:s-realdata}). On Qwen2.5-0.5B the
+real-e-mail cohort is within $0.011$ of the users' probe. A pool from another product category,
+or known to the provider, can yield false certificates, so the pool must match the users and stay
+secret.
 
 \item \textbf{The theory on real model outputs.} Resampling the audit terms of the trained
 models into mixed canary designs reproduces the predictions: an unweighted audit of a mixture
@@ -111,7 +114,8 @@ of the pipeline, not the leakage of the particular records users deleted, which 
 separately by membership inference. Real-record canaries require the auditor to hold records of
 the users' kind, for instance contributed by consenting users, and to inject them through the
 ordinary data path. The real-data experiments use two corpora (e-mails, and reviews written after
-the model's pre-training), two model sizes (up to 1B parameters) and two unlearning methods. Section~\ref{sec:discussion} discusses these limits.
+the model's pre-training), two model families (Pythia up to 1B parameters and Qwen2.5-0.5B) and
+two unlearning methods. Section~\ref{sec:discussion} discusses these limits.
 
 \paragraph{Organisation} Section~\ref{sec:model} defines the audit and the threat model.
 Section~\ref{sec:theory} gives the theory and Section~\ref{sec:design} the designs.

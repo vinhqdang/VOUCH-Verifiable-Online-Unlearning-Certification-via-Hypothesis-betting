@@ -446,8 +446,10 @@ biographies against the organic holdout (loss score).}
 \section{Further real-data runs}\label{sec:s-realdata}
 
 We repeat the real-e-mail experiment of Section~\ref{M-sec:exp-real} with a second unlearning
-method, a larger model and a second corpus, keeping the corpus, the designs, the cohort sizes and the verifier at
-$(\eps,\alpha)=(0.2,0.05)$ unchanged.
+method, a larger model, a second model family and a second corpus, keeping the designs, the cohort
+sizes and the verifier at $(\eps,\alpha)=(0.2,0.05)$ unchanged. Two further runs test the
+assumptions behind the real-record design: a pool drawn from a different population than the
+deleted users, and a provider who knows the pool.
 
 \paragraph{Verdict rates of the main run} Table~\ref{tab:realdata-rates} completes
 Table~\ref{M-tab:realdata} with the alarm rates of the four canary cohorts and the issuance rates
@@ -503,8 +505,54 @@ certified in at least $95\%$ of runs; the two pooled advantages with $p<0.05$ (t
 users $\times4$ $-0.047$, both $p\approx0.04$) are not significant after a Bonferroni correction
 over the six cohorts.
 
-Across the four configurations the real-record cohort agrees with the counterfactual probe to
-within $0.04$ in every row with unlearning at one repetition, and the synthetic cohorts can be certified while the users' records
+\paragraph{Qwen2.5-0.5B} Table~\ref{tab:realdata-qwen} replaces Pythia by Qwen2.5-0.5B
+\citep{qwen2024qwen25}, a model of a different family, tokenizer and pre-training corpus, with NPO
+on the e-mails, four seeds. Qwen memorises the users' e-mails more than Pythia (probe advantage
+$+0.762$ and AUC $0.87$ without unlearning). The selective provider removes the secret advantage
+($-0.033$ after $400$ steps, certified in $96\%$ of runs) and leaves the users' e-mails memorised
+(probe $+0.764$, AUC $0.88$); the real-e-mail cohort ($+0.760$) revokes in every run. Unlike
+Pythia, Qwen keeps the copyright traps: their advantage stays near $+0.52$ under the selective
+provider and at $+0.35$ to $+0.40$ even under honest NPO, so on this model the trap cohort revokes every
+unlearned subject but the retrained one, whether or not the users' data were removed. Under honest
+NPO the probe advantage after $400$ steps is $+0.207$ and the real-e-mail cohort agrees
+($+0.202$, revoked in every run). The real-e-mail cohort and the probe differ by at most $0.011$
+across the six subjects. After retraining every cohort is certified in at least $96\%$ of runs and
+no pooled advantage has $p<0.05$.
+
+\paragraph{A pool from a different population} Assumption~\ref{M-ass:pool} requires the pool and
+the deleted records to come from one law. To see what happens when it fails, we keep the users,
+the holdout and the training corpus of the Amazon run, all from Health and Personal Care, but draw
+the auditor's real-record pool from the All Beauty category, so that the pool and the users differ in
+topic and vocabulary (Table~\ref{tab:realdata-poolshift}, Pythia-410M, NPO, four seeds). Without
+unlearning and under the selective provider the shift does no harm: the real-review cohort
+($+0.607$ and $+0.566$) matches the probe ($+0.607$ and $+0.583$), and the selective provider is
+revoked in every run. Under honest NPO it does. After $400$ steps the real-review cohort shows no
+advantage ($-0.004$ raw, $+0.022$ calibrated) and is certified in $99\%$ of runs, while the users'
+probe keeps $+0.145$ raw and $+0.267$ calibrated, above $\eps$, and raises the alarm in $75\%$ of
+runs (by majority in three of four seeds). At four repetitions the gap is wider: the real-review
+cohort is certified in $74\%$ of runs while the users' probe ($+0.483$) is revoked in every run.
+The pool's advantage falls further under unlearning than the users', so the certificate is issued
+although the users' records keep a leakage the probe detects. This is the anti-conservative failure that
+Assumption~\ref{M-ass:pool} rules out, and it shows that the assumption is a condition of the
+guarantee rather than a technicality: a pool that differs from the deleted records certifies the
+pool and not the users. After retraining all cohorts are certified in at least $96\%$ of runs.
+
+\paragraph{A provider who knows the pool} The real-record design has no detector to exploit,
+but its pool is still a set of records the provider might identify, for example if it knows who
+contributed them. Table~\ref{tab:realdata-poolprovider} (e-mails, Pythia-410M, NPO, two seeds)
+gives the provider this side information: it runs NPO on the auditor's canaries only, all four
+cohorts, and on none of the users' e-mails. After $400$ steps the real-e-mail cohort's advantage
+falls from $+0.556$ to $+0.104$, and VOUCH certifies it in $46\%$ of runs, while the users'
+probe stays at $+0.430$ (AUC $0.69$). In these two seeds such a provider obtains a false certificate in
+about half the audits. The secret cohort is certified in $96\%$ of runs, but the trap cohort
+($+0.254$) and the real-e-mail cohort at four repetitions ($+0.707$) still revoke in every run:
+$400$ steps spread over all canaries leave the repeated records largely memorised. The
+real-record pool must therefore be kept as secret as any canary, and its contributors' identities
+with it. An auditor that cannot hide the pool may gain from mixing designs, since in this run no
+budget we tried removed all of them; we did not test a provider that targets every design.
+
+Across the five configurations with a matched pool the real-record cohort agrees with the counterfactual probe to
+within $0.05$ in every row at one repetition, and the synthetic cohorts can be certified while the users' records
 remain memorised.
 
 \begin{table*}[t]
@@ -529,6 +577,32 @@ Table~\ref{M-tab:realdata}.}
 seeds; columns as in Table~\ref{M-tab:realdata}, with reviews in place of e-mails.}
 \label{tab:realdata-amazon}
 \resizebox{\textwidth}{!}{\input{tables/realdata_amazon}}
+\end{table*}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Real e-mails, Qwen2.5-0.5B, NPO, four seeds; columns as in Table~\ref{M-tab:realdata}.}
+\label{tab:realdata-qwen}
+\resizebox{\textwidth}{!}{\input{tables/realdata_qwen}}
+\end{table*}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Shifted pool: users, holdout and training corpus from Amazon Health and Personal Care,
+the auditor's real-review pool from All Beauty; Pythia-410M, NPO, four seeds; columns as in
+Table~\ref{M-tab:realdata}. The real-review cohort certifies honest NPO at $400$ steps although the
+users' probe revokes in $75\%$ of runs (its calibrated advantage is $+0.27$).}
+\label{tab:realdata-poolshift}
+\resizebox{\textwidth}{!}{\input{tables/realdata_poolshift}}
+\end{table*}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Provider with side information: NPO on the auditor's canaries only (all four cohorts),
+for $200$ and $400$ steps; real e-mails, Pythia-410M, two seeds; columns as in
+Table~\ref{M-tab:realdata}.}
+\label{tab:realdata-poolprovider}
+\resizebox{\textwidth}{!}{\input{tables/realdata_poolprovider}}
 \end{table*}
 
 \begin{table}[t]
