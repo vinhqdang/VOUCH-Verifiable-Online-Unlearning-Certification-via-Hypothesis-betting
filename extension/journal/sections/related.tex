@@ -10,7 +10,7 @@ grunwald2024safe} to certify one unlearning run with an exact null. Privacy audi
 canaries that are easier to memorise \citep{panda2025privacy}, dataset inference tests whether a suspect model was derived from a given dataset
 \citep{maini2021dataset}, and data watermarks whether a model was trained on a given collection
 \citep{wei2024proving}. These audits certify a
-property of the records they test; none of them asks what the certificate says about the users'
+property of the records they test; none of them bounds what the certificate says about the users'
 data when the provider can tell the two apart, and their statistics use the audit terms alone,
 which Corollary~\ref{cor:unweighted} shows to be insufficient for that purpose.
 
@@ -18,6 +18,18 @@ which Corollary~\ref{cor:unweighted} shows to be insufficient for that purpose.
 approximate unlearning cannot be audited from weights alone. \citet{zhang2024verification} show
 that a dishonest provider can pass existing families of verification strategies while retaining
 the data; we characterise the auditor's cost of closing this gap for planted-record audits.
+Several verification schemes are built against such a provider. \citet{xu2026really} let users
+request the unlearning of trigger samples and test separate reaction samples, so that a provider
+cannot pass by treating the tested samples alone. \citet{zhang2025duplexguard} watermark a data
+owner's records with two complementary subsets whose joint behaviour reveals whether the data are
+still in use. Closest to our starting point, \citet{wang2026sms} observe that removing backdoored
+samples confirms the unlearning of those samples and not of the users' genuine ones, and link the
+two by embedding user-specific seeds into the model through a joint training objective. We share
+the observation and address it on the statistical side: the audit leaves the training objective
+unchanged, the gap between canaries and users' records is quantified by $\chi^2$ and the uncovered
+mass, and the certificate carries an anytime-valid error bound with a matching sample-size lower
+bound. \citet{shafi2026secure} survey how attacks, membership inference among them, serve both as
+threats to unlearning and as means to verify it.
 Cryptographic proofs of unlearning \citep{eisenhofer2025verifiable} attest that a committed
 computation ran and are complementary: they exclude deviation from the pipeline, while our threat
 is a pipeline that is run faithfully but treats records by content. \citet{yu2025impossibility}

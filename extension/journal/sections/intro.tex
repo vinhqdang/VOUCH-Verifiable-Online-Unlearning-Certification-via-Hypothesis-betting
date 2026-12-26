@@ -95,13 +95,15 @@ does, and its cohort size grows with $1+\chi^2$ (Section~\ref{sec:exp-weighted})
 
 We also report synthetic experiments in condensed form: canary
 detection, an end-to-end selective provider on fictitious biographies, and the invalidity of
-membership-inference audits with an unmatched holdout (Section~\ref{sec:exp-synthetic} and the
+membership-inference audits with an unmatched holdout (Section~\ref{sec:exp-synthetic} and
 Section~\ref{sec:s-synthetic}).
 
 \paragraph{Novelty relative to the closest work} VOUCH \citep{dang2026vouch} introduced paired
 ghost canaries and an anytime-valid certificate on the canary cohort; its threat model assumes
 that the provider does not special-case canaries. \citet{zhang2024verification} show that a
-dishonest provider can defeat existing verification strategies. Importance weighting under
+dishonest provider can defeat existing verification strategies, and \citet{wang2026sms} that
+removing backdoored samples does not verify the unlearning of genuine ones; neither quantifies the
+gap or the number of audit records needed to close it. Importance weighting under
 covariate shift \citep{shimodaira2000improving}, its effective sample size
 \citep{kong1994sequential}, its R\'enyi-divergence sample complexity in learning
 \citep{cortes2010learning} and weighted inference under covariate shift

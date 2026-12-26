@@ -5,12 +5,12 @@
 \signature{Quang-Vinh Dang\\British University Vietnam, Hung Yen, Vietnam\\vinh.dq4@buv.edu.vn\\ORCID 0000-0002-3877-8024}
 \address{}
 \begin{document}
-\begin{letter}{The Editor-in-Chief\\Neural Networks}
+\begin{letter}{The Editor-in-Chief\\Neurocomputing}
 \opening{Dear Editor,}
 
 Please consider the enclosed manuscript, \emph{Certifying Unlearning of the Data Users Delete:
 Canary-Aware Providers, Weighted Audits and Real-Record Canaries}, for publication in
-\emph{Neural Networks} as a full-length research article.
+\emph{Neurocomputing} as a full-length research article.
 
 Laws that grant a right to erasure let users ask a model provider to delete their data, and the
 users, or an auditor acting for them, need a way to check that deletion happened. Current
@@ -21,27 +21,31 @@ canaries are easy to tell apart. A provider that unlearns only what a simple $n$
 flags passes these audits while keeping the users' data. The paper then shows how to close the
 gap: weighting each audit term by the density ratio between the users' law and the canary law,
 with a sample cost of $2(1+\chi^2)\log(1/\alpha)/\varepsilon^2$ canary pairs that a matching lower
-bound shows to be unavoidable, and, at no extra cost, canaries made of real records. The work
+bound shows to be unavoidable for sign-based audits, and, at no extra cost, canaries made of real records. The work
 combines learning theory (a sample-complexity bound driven by the $\chi^2$ divergence between two
 data laws, with a matching lower bound) with experiments on fine-tuned language models
 (Pythia-410M, Pythia-1B and Qwen2.5-0.5B, unlearned by negative preference optimisation and
-gradient ascent), and we believe it fits the journal's interest in the theory and practice of
-learning systems and their trustworthiness.
+gradient ascent), so it is directly relevant to learning systems. It also
+continues a discussion in \emph{Neurocomputing} on attacks as a means to verify unlearning (Shafi
+K.~P. et al., vol.~662, 2026, 131971), which the manuscript cites.
 
-\paragraph{Relation to prior work.} The manuscript builds on the author's VOUCH protocol (paired
-ghost canaries with an anytime-valid betting certificate), accepted in \emph{Machine Learning}
-(Springer, 2026, in press) and cited as such. VOUCH certifies forgetting of the canaries
+\textbf{Relation to prior work.} The manuscript builds on the author's VOUCH protocol (paired
+ghost canaries with an anytime-valid betting certificate), published in \emph{Machine Learning}
+(Springer, 2026, vol.~116, article~1, doi:10.1007/s10994-026-07196-7) and cited as such. VOUCH certifies forgetting of the canaries
 themselves; it does not ask whether the canaries represent the users' data, and it assumes a
 provider that cannot recognise them. All results here are new: the canary-aware threat model, the
 weighted certificate with its upper and lower bounds and its plug-in version for estimated
 weights, the bounds for unweighted audits and uncovered mass, real-record canaries, and every
-experiment. These include real-data audits on Enron e-mails and on Amazon reviews written after
-the models' pre-training, with Pythia-410M, Pythia-1B and Qwen2.5-0.5B and two unlearning methods,
+experiment. These include real-data audits on Enron e-mails with Pythia-410M, Pythia-1B and
+Qwen2.5-0.5B, on Amazon reviews written after Pythia's pre-training with Pythia-410M, two
+unlearning methods,
 and two runs that break the real-record design's assumptions (a pool from another population and a
 provider who knows the pool). The background section recalls VOUCH's verifier so that the paper
 can be read on its own.
 
-The manuscript is not published and is not under consideration elsewhere. Code, per-seed results
+The manuscript was submitted to \emph{Neural Networks} (NEUNET-D-26-12078), whose editor declined it
+without external review as better suited to another journal; it is transferred from there. It is not
+published and is not under consideration elsewhere. Code, per-seed results
 and the scripts that produce every table and figure are public at
 \url{https://github.com/vinhqdang/VOUCH-Verifiable-Online-Unlearning-Certification-via-Hypothesis-betting}.
 The use of generative AI in the preparation of the work is declared in the manuscript, following
