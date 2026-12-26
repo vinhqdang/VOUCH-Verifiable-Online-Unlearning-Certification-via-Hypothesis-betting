@@ -101,9 +101,11 @@ Section~\ref{sec:s-synthetic}).
 \paragraph{Novelty relative to the closest work} VOUCH \citep{dang2026vouch} introduced paired
 ghost canaries and an anytime-valid certificate on the canary cohort; its threat model assumes
 that the provider does not special-case canaries. \citet{zhang2024verification} show that a
-dishonest provider can defeat existing verification strategies, and \citet{wang2026sms} that
-removing backdoored samples does not verify the unlearning of genuine ones; neither quantifies the
-gap or the number of audit records needed to close it. Importance weighting under
+dishonest provider can defeat existing verification strategies, and \citet{wang2026sms} observe
+that removing backdoored samples does not verify the approximate unlearning of genuine ones.
+\citet{sommer2022athena} bound the error of a hypothesis test on backdoored samples as a function of
+the number of queries. None of these quantifies the gap between planted and genuine records or the
+number of planted records needed to close it. Importance weighting under
 covariate shift \citep{shimodaira2000improving}, its effective sample size
 \citep{kong1994sequential}, its R\'enyi-divergence sample complexity in learning
 \citep{cortes2010learning} and weighted inference under covariate shift

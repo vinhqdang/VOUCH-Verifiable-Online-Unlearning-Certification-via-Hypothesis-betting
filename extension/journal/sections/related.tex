@@ -18,17 +18,27 @@ which Corollary~\ref{cor:unweighted} shows to be insufficient for that purpose.
 approximate unlearning cannot be audited from weights alone. \citet{zhang2024verification} show
 that a dishonest provider can pass existing families of verification strategies while retaining
 the data; we characterise the auditor's cost of closing this gap for planted-record audits.
-Several verification schemes are built against such a provider. \citet{xu2026really} let users
+\citet{sommer2022athena} cast verification as a hypothesis test: users plant backdoored samples,
+request their deletion and query the model, with error probabilities that decrease in the number of
+queries, and they evaluate the test against a server that applies a backdoor defence. Their test, like
+VOUCH's, concerns the planted samples. \citet{xu2026really} let users
 request the unlearning of trigger samples and test separate reaction samples, so that a provider
-cannot pass by treating the tested samples alone. \citet{zhang2025duplexguard} watermark a data
+cannot pass by treating the tested samples alone, and \citet{zhang2025duplexguard} watermark a data
 owner's records with two complementary subsets whose joint behaviour reveals whether the data are
-still in use. Closest to our starting point, \citet{wang2026sms} observe that removing backdoored
-samples confirms the unlearning of those samples and not of the users' genuine ones, and link the
-two by embedding user-specific seeds into the model through a joint training objective. We share
-the observation and address it on the statistical side: the audit leaves the training objective
-unchanged, the gap between canaries and users' records is quantified by $\chi^2$ and the uncovered
-mass, and the certificate carries an anytime-valid error bound with a matching sample-size lower
-bound. \citet{shafi2026secure} survey how attacks, membership inference among them, serve both as
+still in use.
+
+Closest to our starting point, \citet{wang2026sms} observe that under approximate unlearning the
+removal of backdoored samples does not establish the removal of the users' genuine samples, and that
+the former are forgotten faster. They embed a secret seed in each genuine sample, have the server
+train the model jointly on its task and on reconstructing the seeded samples, and let the user test
+whether the seed can still be recovered; the scheme is evaluated on image classifiers. Their server
+trains honestly, does not know the seeds and may skip the unlearning. They note that a server able
+to erase the seed while keeping the rest of the sample would fool the verifier, and leave this
+adversarial case to future work. That case is the one we study, for planted records: our provider
+runs the pipeline but selects by content what it unlearns. The audit needs no change to the training
+objective, the gap between canaries and users' records is quantified by $\chi^2$ and the uncovered
+mass, and the certificate has an anytime-valid error bound and a matching sample-size lower bound.
+\citet{shafi2026secure} survey how attacks, membership inference among them, serve both as
 threats to unlearning and as means to verify it.
 Cryptographic proofs of unlearning \citep{eisenhofer2025verifiable} attest that a committed
 computation ran and are complementary: they exclude deviation from the pipeline, while our threat
