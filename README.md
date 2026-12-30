@@ -4,9 +4,10 @@ Anytime-valid statistical certificates for machine unlearning, using paired ghos
 canaries and betting e-processes.
 
 > **Paper:** *VOUCH: Anytime-Valid Certificates for Machine Unlearning via Paired-Canary
-> Hypothesis-Betting*, Quang-Vinh Dang. Accepted for publication in *Machine Learning*
-> (Springer). The final version is in production; this repository is the code and data
-> behind the accepted paper.
+> Hypothesis-Betting*, Quang-Vinh Dang. Published in *Machine Learning* (Springer),
+> volume 116, article 1 (2026).
+> [doi:10.1007/s10994-026-07196-7](https://doi.org/10.1007/s10994-026-07196-7).
+> This repository is the code and data behind the paper.
 
 ## Idea
 
@@ -196,13 +197,17 @@ on the **committed canary cohort**, against the **deployed model**, under an
 
 ```bibtex
 @article{dang2026vouch,
-  author  = {Dang, Quang-Vinh},
-  title   = {{VOUCH}: Anytime-Valid Certificates for Machine Unlearning via
+  author = {Dang, Quang-Vinh},
+  title = {{VOUCH}: Anytime-Valid Certificates for Machine Unlearning via
              Paired-Canary Hypothesis-Betting},
   journal = {Machine Learning},
   publisher = {Springer},
-  year    = {2026},
-  note    = {Accepted}
+  year = {2026},
+  volume = {116},
+  number = {1},
+  pages = {1},
+  doi = {10.1007/s10994-026-07196-7},
+  url = {https://doi.org/10.1007/s10994-026-07196-7}
 }
 ```
 
